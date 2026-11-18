@@ -1,102 +1,344 @@
-# Hoop House — Basketball Facility Management
+# 🏀 Hoop House — Basketball Facility Management System
 
-Hoop House is a PHP and MySQL basketball facility management MVP. Customers can register for open gym, create and join teams, and request equipment. Staff can manage gym sessions, equipment, and checkouts.
+Hoop House is a web-based basketball facility management system built using **Python, Flask, and SQLite**.
+
+The goal of Hoop House is to make it easier for basketball facilities to manage gym sessions, teams, player registrations, and equipment in one place.
+
+The application is designed for both customers and staff, with different features based on their roles.
+
+## Technologies Used
+
+- **Backend:** Python, Flask
+- **Frontend:** HTML, CSS, JavaScript, Jinja2
+- **Database:** SQLite
+- **ORM:** Flask-SQLAlchemy
+- **Authentication:** Flask-Login
+- **Password Security:** Werkzeug password hashing
+- **Environment Variables:** python-dotenv
+- **Version Control:** Git and GitHub
 
 ## Requirements
 
-- PHP 8.1 or newer, with the PDO MySQL extension enabled
-- MySQL 8+ or MariaDB
-- MySQL Workbench (recommended for importing the schema), or another MySQL client
-- A local PHP server (PHP CLI or XAMPP)
+Before running Hoop House, make sure you have:
 
-## Run Hoop House locally
+- Python 3.10 or newer
+- Git
+- Visual Studio Code or another code editor
+- pip (Python package installer)
+- A web browser
 
-### 1. Clone the repository
+SQLite is included with Python, so you do not need to install MySQL or MySQL Workbench.
+
+## Running Hoop House Locally
+
+### 1. Clone the Repository
+
+Open your terminal and run:
 
 ```bash
 git clone https://github.com/xjtrail-code/hoop-house.git
 cd hoop-house
 ```
 
-### 2. Set up the database
+**Note:** These Flask setup instructions apply after the updated Python project files have been pushed to GitHub.
 
-Start your local MySQL server. In MySQL Workbench, connect to your local MySQL instance, open `database/schema.sql`, and execute the script.
+### 2. Create a Virtual Environment
 
-This creates the `hoop_house` database and its tables, plus sample equipment records. The script is designed to be rerunnable without resetting existing records.
-
-### 3. Configure your local database connection
-
-Copy the example configuration into a new file named `config/db.php`.
+Creating a virtual environment helps keep the project's Python packages separate from other projects.
 
 **Windows PowerShell:**
+
 ```powershell
-Copy-Item config/db.example.php config/db.php
+python -m venv venv
+.\venv\Scripts\Activate.ps1
 ```
 
 **macOS / Linux:**
-```bash
-cp config/db.example.php config/db.php
-```
-
-Open `config/db.php` and enter the MySQL credentials **for your own computer**:
-
-```php
-$host = '127.0.0.1';
-$dbname = 'hoop_house';
-$username = 'root';
-$password = 'YOUR_LOCAL_MYSQL_PASSWORD';
-```
-
-Replace the placeholder with your actual local MySQL password (or an empty string if your local account has no password). If your MySQL username or host differs, update those too.
-
-**Never commit `config/db.php` or real passwords.** The file is excluded by `.gitignore`. Only `config/db.example.php` is shared on GitHub.
-
-### 4. Start the application
-
-From the repository's root directory, run:
 
 ```bash
-php -S localhost:8000
+python3 -m venv venv
+source venv/bin/activate
 ```
 
-Open **http://localhost:8000** in your browser.
+### 3. Install Dependencies
 
-Alternatively, use XAMPP: put the project folder in `htdocs`, start Apache and MySQL, and visit `http://localhost/hoop-house/` (assuming the folder is named `hoop-house`).
+Install the required Python packages:
 
-### 5. Create and test an account
-
-Register a customer account in the browser. To test staff functionality locally, update **your own test account** in MySQL Workbench:
-
-```sql
-USE hoop_house;
-UPDATE users SET role = 'staff' WHERE email = 'YOUR_TEST_EMAIL';
+```bash
+pip install Flask Flask-SQLAlchemy Flask-Login python-dotenv
 ```
 
-Log out and log back in. Do not use this manual staff-provisioning method for a public deployment.
+Once a `requirements.txt` file has been added to the repository, dependencies can be installed using:
 
-## Features
+```bash
+pip install -r requirements.txt
+```
 
-- **Customers:** Create accounts, register for open gym, create teams, request team membership, and request equipment.
-- **Staff:** Add gym sessions, manage equipment, and issue and return equipment.
-- **Database:** MySQL tables for users, sessions, registrations, teams, leagues, equipment, and checkouts.
+### 4. Configure Environment Variables
+
+Create a `.env` file in the project's root directory.
+
+Add:
+
+```env
+SECRET_KEY=replace_with_a_random_secret_key
+DATABASE_URL=sqlite:///hoophouse.db
+```
+
+Replace the secret key placeholder with a securely generated random value.
+
+The `.env` file contains configuration information and should never be uploaded to GitHub.
+
+### 5. Set Up the Database
+
+Hoop House uses SQLite with Flask-SQLAlchemy.
+
+From the project's root directory, open the Python shell:
+
+```bash
+python
+```
+
+Then run:
+
+```python
+from app import app
+from models import db
+
+with app.app_context():
+    db.create_all()
+```
+
+Exit Python:
+
+```python
+exit()
+```
+
+This creates the database tables defined in `models.py`.
+
+The SQLite database is stored in Flask's `instance` directory when using the configured relative database URL.
+
+### 6. Start the Application
+
+Run:
+
+```bash
+python app.py
+```
+
+Once Flask starts, open:
+
+http://127.0.0.1:5000
+
+The application will run locally on your computer.
+
+## Project Structure
+
+The Flask version uses the following structure:
+
+```text
+hoop-house/
+│
+├── app.py
+├── models.py
+├── .env
+├── README.md
+│
+├── static/
+│   ├── css/
+│   │   └── styles.css
+│   └── images/
+│       └── hoop-house-bg.png
+│
+├── templates/
+│   ├── login.html
+│   ├── register.html
+│   └── dashboard.html
+│
+└── instance/
+    └── hoophouse.db
+```
+
+**Main files:**
+
+- `app.py` — Flask application, routes, and authentication logic.
+- `models.py` — Database models and relationships.
+- `templates/` — HTML pages rendered using Jinja2.
+- `static/` — CSS, JavaScript, and image assets.
+- `.env` — Local application configuration.
+- `instance/` — Local SQLite database storage.
+
+## Application Features
+
+### Customer Features
+
+Hoop House is being developed to allow customers to:
+
+- Create an account and sign in.
+- View available gym sessions.
+- Register for open gym.
+- Create basketball teams.
+- Request membership in existing teams.
+- Participate in leagues.
+- Request available basketball equipment.
+
+### Staff Features
+
+Staff functionality is planned to include:
+
+- Managing gym sessions.
+- Viewing customer registrations.
+- Managing equipment inventory.
+- Recording equipment checkouts and returns.
+- Monitoring facility activity.
+
+### Database Models
+
+The application's SQLAlchemy models include:
+
+1. User
+2. GymSession
+3. Registration
+4. Team
+5. TeamMembership
+6. TeamRequest
+7. League
+8. LeagueTeam
+9. Equipment
+10. EquipmentCheckout
+
+These models provide the foundation for gym scheduling, teams, leagues, equipment management, and user accounts.
+
+## Authentication
+
+Hoop House uses Flask-Login to manage user authentication.
+
+The authentication system includes:
+
+- User registration.
+- User login.
+- Password hashing.
+- Protected pages.
+- User logout.
+- Customer and staff roles in the database.
+
+### Login Page
+
+The login page features a custom Hoop House design with:
+
+- Navy-blue background.
+- Basketball-themed image.
+- Centered login card.
+- Email and password fields.
+- Orange Sign In button.
+- Create Account button.
+
+### Registration Page
+
+The registration page uses the same design and includes:
+
+- Full name.
+- Email address.
+- Password.
+- Confirm password.
+- Create Account button.
+- Link to the login page.
+
+The interface is designed to be responsive across different screen sizes.
+
+## Current Development Progress
+
+### Completed or Started
+
+- Flask application setup.
+- SQLite database configuration.
+- SQLAlchemy database models.
+- User registration and login routes.
+- Flask-Login authentication setup.
+- Login page redesign.
+- Registration page redesign.
+- Basketball-themed styling.
+- Basic dashboard route and template.
+
+### In Development
+
+- Customer dashboard functionality.
+- Gym session registration.
+- Team creation and membership management.
+- Equipment requests and tracking.
+- Staff management pages.
+- League management functionality.
 
 ## Troubleshooting
 
-- **Database connection failed:** Confirm MySQL is running, `hoop_house` exists, and the username/password in your local `config/db.php` are correct.
-- **Missing tables:** Re-run `database/schema.sql` in MySQL Workbench.
-- **`could not find driver`:** Enable/install PHP's `pdo_mysql` extension.
-- **`php` command not found:** Install PHP or use XAMPP, and make sure PHP is available on your PATH.
+### Flask Is Not Installed
 
-## Current MVP limitations
+Run:
 
-- Intended for local demonstration and learning; **not production ready**.
-- Team recommendations are a basic recruiting-team listing, not personalized rankings.
-- League tables exist, but league-management UI screens are not implemented.
-- Registration cancellation, staff registration lists, damaged-item return handling, and overdue tracking are not implemented.
-- The initial schema has 10 tables and is a simplified version of the ERD.
-- Before public deployment, implement secure staff provisioning, HTTPS, rate limiting, stronger input validation, audit logging, and additional authorization checks.
-- The interface uses the open-source Bootstrap library loaded from a CDN.
+```bash
+pip install Flask
+```
 
-## Project status
+### Missing Python Packages
 
-The local PHP/MySQL MVP is available for cloning and setup. A publicly hosted version is not yet deployed.
+Install the project dependencies:
+
+```bash
+pip install Flask Flask-SQLAlchemy Flask-Login python-dotenv
+```
+
+### Database Errors
+
+Make sure the `DATABASE_URL` environment variable is configured and the database tables have been created.
+
+### Images or CSS Are Not Loading
+
+Make sure the assets are inside the `static` directory and referenced through Flask's `url_for()` function.
+
+Example:
+
+```html
+<link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+```
+
+### Application Will Not Start
+
+Check that your virtual environment is activated, required packages are installed, and `.env` is configured correctly.
+
+## Current Limitations
+
+Hoop House is still in development and is not ready for public deployment.
+
+Several features have database models but do not yet have completed frontend and backend functionality.
+
+Before deployment, the project will need additional improvements, including server-side form validation, authorization checks, CSRF protection, rate limiting, secure deployment configuration, and testing.
+
+## Future Improvements
+
+Planned improvements include:
+
+- Fully functional customer and staff dashboards.
+- Session scheduling and registration.
+- Team management and recruiting.
+- League scheduling.
+- Equipment checkout and return tracking.
+- Improved account management.
+- Better mobile responsiveness.
+- Reporting and facility analytics.
+
+## Project Status
+
+**Status: Active Development**
+
+Hoop House is currently being rebuilt from its original PHP/MySQL implementation using Python Flask and SQLite.
+
+The current focus is establishing the application's foundation, authentication system, user interface, and database structure before completing the remaining facility-management features.
+
+The application is being developed and tested locally. A publicly hosted version is not yet available.
+
+## Repository
+
+**GitHub:** https://github.com/xjtrail-code/hoop-house
+
+Hoop House — Basketball Facility Management System.

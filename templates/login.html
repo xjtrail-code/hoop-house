@@ -1,0 +1,143 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Login | Hoop House</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body class="auth-page">
+
+    <main class="auth-container">
+
+        <!-- LEFT SIDE: HOOP HOUSE IMAGE -->
+        <section class="auth-image" aria-label="Hoop House basketball court"></section>
+
+        <!-- RIGHT SIDE: LOGIN -->
+        <section class="auth-content">
+
+            <div class="login-box">
+
+                <h1>
+                    Log into <span>Hoop House</span>
+                </h1>
+
+                <p class="subtitle">
+                    Enter your login details below.
+                </p>
+
+                <!-- FLASH MESSAGES -->
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="flash-message">
+                            {% for message in messages %}
+                                <p>{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- LOGIN FORM -->
+                <form method="POST" action="{{ url_for('login') }}">
+
+                    <div class="form-group">
+                        <label for="email">EMAIL ADDRESS</label>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon" aria-hidden="true">
+                                ✉
+                            </span>
+
+                            <input
+                                type="email"
+                                id="email"
+                                name="email"
+                                placeholder="Enter your email"
+                                autocomplete="email"
+                                required
+                            >
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="password-header">
+                            <label for="password">PASSWORD</label>
+                        </div>
+
+                        <div class="input-wrapper">
+                            <span class="input-icon" aria-hidden="true">
+                                ♙
+                            </span>
+
+                            <input
+                                type="password"
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                autocomplete="current-password"
+                                required
+                            >
+
+                            <button
+                                type="button"
+                                class="password-toggle"
+                                id="togglePassword"
+                                aria-label="Show password"
+                                aria-pressed="false"
+                            >
+                                Show
+                            </button>
+                        </div>
+                    </div>
+
+                    <label class="remember-row">
+                        <input type="checkbox" name="remember" value="on">
+                        <span>Remember me</span>
+                    </label>
+
+                    <button type="submit" class="login-btn">
+                        SIGN IN
+                    </button>
+
+                </form>
+
+                <!-- DIVIDER -->
+                <div class="auth-divider">
+                    <span>OR</span>
+                </div>
+
+                <!-- CREATE ACCOUNT -->
+                <a href="{{ url_for('register') }}" class="create-account-btn">
+                    CREATE ACCOUNT
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        const togglePassword = document.getElementById("togglePassword");
+        const passwordInput = document.getElementById("password");
+
+        togglePassword.addEventListener("click", function () {
+            const isHidden = passwordInput.type === "password";
+
+            passwordInput.type = isHidden ? "text" : "password";
+            togglePassword.textContent = isHidden ? "Hide" : "Show";
+            togglePassword.setAttribute("aria-pressed", String(isHidden));
+            togglePassword.setAttribute(
+                "aria-label",
+                isHidden ? "Hide password" : "Show password"
+            );
+        });
+    </script>
+
+</body>
+</html>

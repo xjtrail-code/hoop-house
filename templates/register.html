@@ -1,0 +1,144 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Create Account | Hoop House</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+
+<body class="auth-page register-page">
+
+    <main class="auth-container">
+
+        <!-- LEFT SIDE: BASKETBALL IMAGE -->
+        <section class="auth-image"
+                 aria-label="Hoop House basketball court">
+        </section>
+
+        <!-- RIGHT SIDE: REGISTRATION -->
+        <section class="auth-content">
+
+            <div class="login-box register-box">
+
+                <div class="register-top">
+                    <span>Already have an account?</span>
+
+                    <a href="{{ url_for('login') }}"
+                       class="register-signin-btn">
+                        SIGN IN
+                    </a>
+                </div>
+
+                <h1>
+                    Create a <span>Hoop House</span> Account
+                </h1>
+
+                <p class="subtitle">
+                    Join Hoop House and start managing your
+                    games, teams, and events.
+                </p>
+
+                <!-- FLASH MESSAGES -->
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="flash-message">
+                            {% for message in messages %}
+                                <p>{{ message }}</p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <!-- REGISTRATION FORM -->
+                <form method="POST"
+                      action="{{ url_for('register') }}">
+
+                    <div class="form-group">
+                        <label for="name">FULL NAME</label>
+
+                        <input
+                            type="text"
+                            id="name"
+                            name="name"
+                            placeholder="Enter your full name"
+                            autocomplete="name"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">EMAIL ADDRESS</label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="password">PASSWORD</label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Create a password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirm_password">
+                            CONFIRM PASSWORD
+                        </label>
+
+                        <input
+                            type="password"
+                            id="confirm_password"
+                            name="confirm_password"
+                            placeholder="Confirm your password"
+                            autocomplete="new-password"
+                            minlength="8"
+                            required
+                        >
+                    </div>
+
+                    <button type="submit" class="login-btn">
+                        CREATE ACCOUNT
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        const form = document.querySelector(".register-box form");
+
+        form.addEventListener("submit", function(event) {
+            const password = document.getElementById("password").value;
+            const confirm = document.getElementById("confirm_password").value;
+
+            if (password !== confirm) {
+                event.preventDefault();
+                alert("Passwords do not match.");
+            }
+        });
+    </script>
+
+</body>
+</html>
