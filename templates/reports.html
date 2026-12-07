@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Reports | Hoop House</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Barlow+Condensed:ital,wght@1,700;1,800&display=swap"
+          rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                Staff Portal / <strong>Reports</strong>
+            </div>
+
+            <div class="user-profile">
+
+                <div class="avatar">
+                    {{ current_user.name[0] | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <p>Staff</p>
+                </div>
+
+            </div>
+
+        </header>
+
+        <div class="dashboard-content hh-reports">
+
+            <!-- PAGE HEADER -->
+
+            <header class="reports-header">
+
+                <div>
+
+                    <span class="reports-eyebrow">
+                        HOOP HOUSE / PERFORMANCE CENTER
+                    </span>
+
+                    <h1>Reports & Analytics</h1>
+
+                    <p>Monitor activity and facility performance.</p>
+
+                </div>
+
+                <button class="export-btn" onclick="window.print()">
+                    Export Report
+                </button>
+
+            </header>
+
+            <!-- PERFORMANCE BANNER -->
+
+            <section class="performance-banner">
+
+                <div class="court-decoration"></div>
+
+                <div class="banner-top">
+
+                    <span>HOOP HOUSE PERFORMANCE</span>
+
+                    <span>ALL-TIME REPORT</span>
+
+                </div>
+
+                <h2>Beyond the Court.</h2>
+
+                <p>Facility activity and equipment performance.</p>
+
+                <div class="banner-stats">
+
+                    <div>
+                        <strong>{{ total_customers }}</strong>
+                        <span>Total Customers</span>
+                    </div>
+
+                    <div>
+                        <strong>{{ total_checkouts }}</strong>
+                        <span>Checkouts</span>
+                    </div>
+
+                    <div>
+                        <strong class="orange-text">
+                            {{ total_registrations }}
+                        </strong>
+
+                        <span>Registrations</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- PERFORMANCE SCOREBOARD -->
+
+            <div class="reports-section-heading">
+
+                <h2>Performance Scoreboard</h2>
+
+                <span>ALL-TIME DATA</span>
+
+            </div>
+
+            <section class="performance-scoreboard">
+
+                <!-- CUSTOMER ACTIVITY -->
+
+                <div class="customer-performance">
+
+                    <div class="metric-heading">
+
+                        <span>01 / CUSTOMER ACTIVITY</span>
+
+                        <span class="positive-trend">
+                            {{ participation_rate }}% participation
+                        </span>
+
+                    </div>
+
+                    <div class="customer-content">
+
+                        <div>
+
+                            <h3>{{ active_customers }}</h3>
+
+                            <p>Participating customers</p>
+
+                        </div>
+
+                        <div class="customer-trend">
+
+                            <p>
+                                {{ active_customers }} of
+                                {{ total_customers }} customers
+                            </p>
+
+                            <div class="ranking-track">
+
+                                <div class="highlight"
+                                     style="width:{{ participation_rate }}%">
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="scoreboard-middle">
+
+                    <!-- COURT ACTIVITY -->
+
+                    <div class="scoreboard-metric">
+
+                        <span class="metric-label">
+                            02 / COURT ACTIVITY
+                        </span>
+
+                        <div class="metric-value">
+
+                            <h3>{{ total_sessions }}</h3>
+
+                            <span>Sessions</span>
+
+                        </div>
+
+                        <div class="mini-bars">
+
+                            {% for count in daily_sessions %}
+
+                                <i
+                                    class="{% if count > 0 and count == max_daily_sessions %}highlight{% endif %}"
+
+                                    style="height:{{ count / max_daily_sessions * 100 }}%"
+
+                                    title="{{ count }} sessions">
+                                </i>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <p>Sessions by day of week</p>
+
+                    </div>
+
+                    <!-- TEAM ACTIVITY -->
+
+                    <div class="scoreboard-metric">
+
+                        <span class="metric-label">
+                            03 / TEAM ACTIVITY
+                        </span>
+
+                        <div class="metric-value">
+
+                            <h3>{{ "%02d"|format(total_teams) }}</h3>
+
+                            <span>Registered teams</span>
+
+                        </div>
+
+                        <div class="team-markers">
+
+                            {% for team in range([total_teams, 12]|min) %}
+
+                                <span class="team-marker">
+
+                                    {{ "%02d"|format(team + 1) }}
+
+                                </span>
+
+                            {% endfor %}
+
+                        </div>
+
+                        <p>
+
+                            {{ total_leagues }} leagues in the system
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+                <!-- EQUIPMENT RETURNS -->
+
+                <div class="returns-performance">
+
+                    <span class="metric-label">
+                        04 / EQUIPMENT RETURNS
+                    </span>
+
+                    <div class="returns-heading">
+
+                        <div>
+
+                            <strong>{{ returned_items }}</strong>
+
+                            <span>/ {{ issued_items }} items</span>
+
+                        </div>
+
+                        <strong class="orange-text">
+
+                            {% if issued_items %}
+                                {{ return_rate }}%
+                            {% else %}
+                                N/A
+                            {% endif %}
+
+                        </strong>
+
+                    </div>
+
+                    <div class="return-progress">
+
+                        <div style="width:{{ return_rate }}%"></div>
+
+                    </div>
+
+                    <div class="returns-footer">
+
+                        <span>
+                            {{ outstanding_items }} outstanding
+                        </span>
+
+                        <span>
+                            {{ pending_requests }} pending requests
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- ANALYTICS CHARTS -->
+
+            <div class="reports-grid">
+
+                <!-- GYM REGISTRATIONS -->
+
+                <section class="report-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h2>Gym Registrations</h2>
+
+                            <p>Registrations by session day</p>
+
+                        </div>
+
+                        <span class="panel-tag">ALL TIME</span>
+
+                    </div>
+
+                    <div class="attendance-chart">
+
+                        <div class="chart-scale">
+
+                            <span>{{ chart_max }}</span>
+
+                            <span>{{ chart_max * 3 // 4 }}</span>
+
+                            <span>{{ chart_max // 2 }}</span>
+
+                            <span>{{ chart_max // 4 }}</span>
+
+                            <span>0</span>
+
+                        </div>
+
+                        <div class="chart-columns">
+
+                            {% for day, count in attendance %}
+
+                                <div class="chart-column">
+
+                                    <div class="bar-track">
+
+                                        <div
+                                            class="attendance-bar
+                                            {% if day == busiest_day %}
+                                                highlight
+                                            {% endif %}"
+
+                                            style="height:{{ count / chart_max * 100 }}%">
+
+                                            <span>{{ count }}</span>
+
+                                        </div>
+
+                                    </div>
+
+                                    <span class="chart-day">
+                                        {{ day }}
+                                    </span>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                    <div class="chart-insight">
+
+                        <span class="insight-dot"></span>
+
+                        {% if busiest_day %}
+
+                            {{ busiest_day }} has the most registrations.
+
+                        {% else %}
+
+                            No gym registrations recorded yet.
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+                <!-- EQUIPMENT RANKINGS -->
+
+                <section class="report-panel">
+
+                    <div class="panel-heading">
+
+                        <div>
+
+                            <h2>Most Used Equipment</h2>
+
+                            <p>Ranked by quantity issued</p>
+
+                        </div>
+
+                        <span class="panel-tag">TOP 5</span>
+
+                    </div>
+
+                    <div class="equipment-rankings">
+
+                        {% for name, count in equipment_usage %}
+
+                            <div class="equipment-ranking">
+
+                                <span class="ranking-number">
+
+                                    {{ "%02d"|format(loop.index) }}
+
+                                </span>
+
+                                <div class="ranking-content">
+
+                                    <div class="ranking-label">
+
+                                        <span>{{ name }}</span>
+
+                                        <strong>{{ count }}</strong>
+
+                                    </div>
+
+                                    <div class="ranking-track">
+
+                                        <div
+                                            class="{% if loop.first %}highlight{% endif %}"
+
+                                            style="width:{{ count / max_equipment_usage * 100 }}%">
+
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <div class="empty-state">
+
+                                <i data-lucide="package"></i>
+
+                                <p>No equipment checkout history yet.</p>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- EQUIPMENT CIRCULATION -->
+
+            <section class="report-panel circulation-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h2>Equipment Circulation</h2>
+
+                        <p>Checkout and return performance</p>
+
+                    </div>
+
+                </div>
+
+                <div class="circulation-content">
+
+                    <div class="return-ring"
+
+                         style="background:conic-gradient(
+                             #f97316 {{ return_rate }}%,
+                             #e5e7eb 0
+                         );">
+
+                        <div class="return-ring-inner">
+
+                            <strong>
+
+                                {% if issued_items %}
+                                    {{ return_rate }}%
+                                {% else %}
+                                    N/A
+                                {% endif %}
+
+                            </strong>
+
+                            <span>Return rate</span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="circulation-details">
+
+                        <div>
+
+                            <span>
+
+                                <i class="status-dot returned"></i>
+
+                                Returned items
+
+                            </span>
+
+                            <strong>{{ returned_items }}</strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>
+
+                                <i class="status-dot checked-out"></i>
+
+                                Checked-out items
+
+                            </span>
+
+                            <strong>{{ outstanding_items }}</strong>
+
+                        </div>
+
+                        <div>
+
+                            <span>
+
+                                <i class="status-dot overdue"></i>
+
+                                Pending requests
+
+                            </span>
+
+                            <strong>{{ pending_requests }}</strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- INVENTORY SUMMARY -->
+
+            <section class="report-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h2>Inventory Summary</h2>
+
+                        <p>Current equipment availability</p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="reports-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Total Equipment</th>
+                                <th>Available</th>
+                                <th>Checked Out</th>
+                                <th>Damaged</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+
+                                <td>{{ total_equipment }}</td>
+
+                                <td>{{ available_equipment }}</td>
+
+                                <td>{{ outstanding_items }}</td>
+
+                                <td>{{ damaged_equipment }}</td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- SESSION PERFORMANCE -->
+
+            <section class="report-panel session-panel">
+
+                <div class="panel-heading">
+
+                    <div>
+
+                        <h2>Session Performance</h2>
+
+                        <p>Registrations and session capacity</p>
+
+                    </div>
+
+                </div>
+
+                <div class="report-table-wrapper">
+
+                    <table class="reports-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Session</th>
+
+                                <th>Registered</th>
+
+                                <th>Capacity</th>
+
+                                <th>Utilization</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            {% for session in sessions %}
+
+                                <tr>
+
+                                    <td>{{ session.name }}</td>
+
+                                    <td>{{ session.registered }}</td>
+
+                                    <td>{{ session.capacity }}</td>
+
+                                    <td>
+
+                                        <div class="utilization">
+
+                                            <div class="utilization-track">
+
+                                                <div style="width:{{ session.percentage }}%">
+
+                                                </div>
+
+                                            </div>
+
+                                            <span>
+
+                                                {{ session.percentage }}%
+
+                                            </span>
+
+                                        </div>
+
+                                    </td>
+
+                                </tr>
+
+                            {% else %}
+
+                                <tr>
+
+                                    <td colspan="4" class="empty-table">
+
+                                        No gym sessions created yet.
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+
+            <footer class="reports-footer">
+
+                HOOP HOUSE &mdash; PERFORMANCE & ANALYTICS
+
+            </footer>
+
+        </div>
+
+    </main>
+
+    <script>
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+    </script>
+
+</body>
+</html>

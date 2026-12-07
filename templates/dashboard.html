@@ -1,20 +1,634 @@
+{% extends "customer_base.html" %}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | Hoop House</title>
-</head>
-<body>
+{% block title %}Hoop House | Dashboard{% endblock %}
 
-    <h1>Welcome to Hoop House, {{ current_user.name }}!</h1>
+{% block content %}
 
-    <p>You are successfully logged in.</p>
+<!-- WELCOME -->
 
-    <form method="POST" action="{{ url_for('logout') }}">
-        <button type="submit">Logout</button>
-    </form>
+<section class="customer-welcome">
 
-</body>
-</html>
+    <div>
+
+        <span class="customer-eyebrow">
+            PLAYER PORTAL
+        </span>
+
+        <h1>
+            What's up, {{ current_user.name.split()[0] }}.
+        </h1>
+
+    </div>
+
+    <div class="welcome-icon">
+        <i data-lucide="zap"></i>
+    </div>
+
+</section>
+
+
+<!-- HERO BANNER -->
+
+<section class="customer-hero">
+
+    <div class="hero-grid"></div>
+
+    <div class="hero-orange-panel"></div>
+
+    <div class="hero-court-art">
+
+        <svg viewBox="0 0 300 340"
+             fill="none"
+             xmlns="http://www.w3.org/2000/svg">
+
+            <g stroke="currentColor" stroke-width="2">
+
+                <rect x="25" y="20"
+                      width="250" height="300"
+                      rx="4"/>
+
+                <line x1="25" y1="170"
+                      x2="275" y2="170"/>
+
+                <circle cx="150" cy="170" r="38"/>
+
+                <rect x="100" y="20"
+                      width="100" height="85"/>
+
+                <rect x="100" y="235"
+                      width="100" height="85"/>
+
+                <circle cx="150" cy="105" r="35"/>
+
+                <circle cx="150" cy="235" r="35"/>
+
+                <path d="M45 20 V55
+                         A105 105 0 0 0 255 55
+                         V20"/>
+
+                <path d="M45 320 V285
+                         A105 105 0 0 1 255 285
+                         V320"/>
+
+            </g>
+
+        </svg>
+
+    </div>
+
+    <div class="customer-hero-content">
+
+        <span class="hero-label">
+            HOOP HOUSE / PLAY
+        </span>
+
+        <h2>
+            GAME<br>
+            TIME<span>.</span>
+        </h2>
+
+        <a href="{{ url_for('customer_sessions') }}"
+           class="customer-primary-btn">
+
+            Find a Session
+
+            <i data-lucide="arrow-right"></i>
+
+        </a>
+
+    </div>
+
+    <span class="hero-bottom-label">
+        OWN THE COURT.
+    </span>
+
+</section>
+
+
+<!-- PERSONAL STATISTICS -->
+
+<section class="customer-stats">
+
+    <a href="{{ url_for('customer_registrations') }}"
+       class="customer-stat-card">
+
+        <div class="customer-stat-top">
+
+            <div class="customer-stat-icon">
+                <i data-lucide="calendar-days"></i>
+            </div>
+
+            <span class="stat-index">
+                <i data-lucide="arrow-up-right"></i>
+            </span>
+
+        </div>
+
+        <strong>{{ my_sessions }}</strong>
+
+        <span class="customer-stat-label">
+            My Sessions
+        </span>
+
+        <p>Upcoming registrations</p>
+
+    </a>
+
+
+    <a href="{{ url_for('customer_teams') }}"
+       class="customer-stat-card">
+
+        <div class="customer-stat-top">
+
+            <div class="customer-stat-icon">
+                <i data-lucide="users"></i>
+            </div>
+
+            <span class="stat-index">
+                <i data-lucide="arrow-up-right"></i>
+            </span>
+
+        </div>
+
+        <strong>{{ my_teams }}</strong>
+
+        <span class="customer-stat-label">
+            My Teams
+        </span>
+
+        <p>Team memberships</p>
+
+    </a>
+
+
+    <a href="{{ url_for('customer_checkouts') }}"
+       class="customer-stat-card">
+
+        <div class="customer-stat-top">
+
+            <div class="customer-stat-icon">
+                <i data-lucide="package"></i>
+            </div>
+
+            <span class="stat-index">
+                <i data-lucide="arrow-up-right"></i>
+            </span>
+
+        </div>
+
+        <strong>{{ my_gear }}</strong>
+
+        <span class="customer-stat-label">
+            My Gear
+        </span>
+
+        <p>Pending and active requests</p>
+
+    </a>
+
+</section>
+
+
+<!-- UPCOMING SESSIONS -->
+
+<section class="customer-section" id="sessions">
+
+    <div class="customer-section-heading">
+
+        <div>
+
+            <span class="customer-eyebrow">
+                GET ON THE COURT
+            </span>
+
+            <h2>Upcoming Runs</h2>
+
+        </div>
+
+        <a href="{{ url_for('customer_sessions') }}"
+           class="dashboard-view-all">
+
+            View All
+
+            <i data-lucide="arrow-right"></i>
+
+        </a>
+
+    </div>
+
+    <div class="customer-session-list">
+
+        {% for session in sessions[:3] %}
+
+            <article class="customer-session-card">
+
+                <div class="session-card-main">
+
+                    <div class="session-date-block">
+
+                        <span>
+                            {{ session.starts_at.strftime('%b') | upper }}
+                        </span>
+
+                        <strong>
+                            {{ session.starts_at.strftime('%d') }}
+                        </strong>
+
+                        <small>
+                            {{ session.starts_at.strftime('%a') | upper }}
+                        </small>
+
+                    </div>
+
+                    <div class="customer-session-info">
+
+                        <h3>{{ session.title }}</h3>
+
+                        <div class="session-meta">
+
+                            <span>
+
+                                <i data-lucide="clock"></i>
+
+                                {{ session.starts_at.strftime('%I:%M %p').lstrip('0') }}
+
+                            </span>
+
+                            <span>
+
+                                <i data-lucide="users"></i>
+
+                                {{ session.registered }}/{{ session.capacity }}
+
+                            </span>
+
+                        </div>
+
+                        {% if session.already_registered %}
+
+                            <span class="session-status joined">
+                                Registered
+                            </span>
+
+                        {% elif session.available > 0 %}
+
+                            <span class="session-status available">
+                                {{ session.available }} spots left
+                            </span>
+
+                        {% else %}
+
+                            <span class="session-status full">
+                                Session Full
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="session-action">
+
+                        {% if session.already_registered %}
+
+                            <button class="session-joined-btn"
+                                    disabled>
+
+                                <i data-lucide="check"></i>
+
+                                Joined
+
+                            </button>
+
+                        {% elif session.available > 0 %}
+
+                            <form method="POST"
+                                  action="{{ url_for('customer_register_session', session_id=session.id) }}">
+
+                                <button type="submit"
+                                        class="customer-primary-btn">
+
+                                    Join Run
+
+                                    <i data-lucide="arrow-right"></i>
+
+                                </button>
+
+                            </form>
+
+                        {% else %}
+
+                            <button class="session-full-btn"
+                                    disabled>
+
+                                Full
+
+                            </button>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <!-- CAPACITY BAR -->
+
+                <div class="session-capacity">
+
+                    <div class="session-capacity-track">
+
+                        <div class="session-capacity-fill"
+                             style="width: {{ [session.registered / session.capacity * 100, 100] | min if session.capacity > 0 else 0 }}%">
+
+                        </div>
+
+                    </div>
+
+                    <span>
+
+                        {{ session.registered }} of
+                        {{ session.capacity }} registered
+
+                    </span>
+
+                </div>
+
+            </article>
+
+        {% else %}
+
+            <div class="customer-empty-state">
+
+                <div class="empty-state-icon">
+                    <i data-lucide="calendar-days"></i>
+                </div>
+
+                <h3>No Upcoming Runs</h3>
+
+                <p>Check back for new gym sessions.</p>
+
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+
+<!-- BEYOND THE COURT -->
+
+<section class="customer-section">
+
+    <div class="customer-section-heading">
+
+        <div>
+
+            <span class="customer-eyebrow">
+                THE COMMUNITY
+            </span>
+
+            <h2>Beyond the Court</h2>
+
+        </div>
+
+    </div>
+
+    <div class="customer-feature-grid">
+
+
+        <!-- TEAMS -->
+
+        <a href="{{ url_for('customer_teams') }}"
+           class="customer-feature feature-teams">
+
+            <div class="feature-top">
+
+                <i data-lucide="users"></i>
+
+                <i data-lucide="arrow-up-right"
+                   class="feature-arrow"></i>
+
+            </div>
+
+            <div class="feature-content">
+
+                <span>01 / COMMUNITY</span>
+
+                <h3>
+                    BUILD YOUR<br>
+                    SQUAD.
+                </h3>
+
+                <p>Find your team.</p>
+
+            </div>
+
+            <div class="feature-team-art">
+
+                <svg viewBox="0 0 300 160"
+                     fill="none"
+                     xmlns="http://www.w3.org/2000/svg">
+
+                    <g stroke="currentColor"
+                       stroke-width="2">
+
+                        <path d="M150 10
+                                 L195 32
+                                 L188 100
+                                 L150 138
+                                 L112 100
+                                 L105 32 Z"/>
+
+                        <path d="M55 42
+                                 L87 58
+                                 L80 110
+                                 L55 135
+                                 L30 110
+                                 L23 58 Z"/>
+
+                        <path d="M245 42
+                                 L277 58
+                                 L270 110
+                                 L245 135
+                                 L220 110
+                                 L213 58 Z"/>
+
+                    </g>
+
+                    <text x="150"
+                          y="87"
+                          text-anchor="middle"
+                          fill="currentColor"
+                          font-size="28"
+                          font-weight="900">
+
+                        HH
+
+                    </text>
+
+                </svg>
+
+            </div>
+
+            <span class="feature-link">
+                Explore Teams
+                <i data-lucide="arrow-right"></i>
+            </span>
+
+        </a>
+
+
+        <!-- LEAGUES -->
+
+        <a href="{{ url_for('customer_leagues') }}"
+           class="customer-feature feature-leagues">
+
+            <div class="feature-top">
+
+                <i data-lucide="trophy"></i>
+
+                <i data-lucide="arrow-up-right"
+                   class="feature-arrow"></i>
+
+            </div>
+
+            <div class="feature-content">
+
+                <span>02 / COMPETE</span>
+
+                <h3>LEAGUES.</h3>
+
+            </div>
+
+            <span class="feature-link">
+                View Leagues
+                <i data-lucide="arrow-right"></i>
+            </span>
+
+        </a>
+
+
+        <!-- EQUIPMENT -->
+
+        <a href="{{ url_for('customer_equipment') }}"
+           class="customer-feature feature-equipment">
+
+            <div class="feature-top">
+
+                <i data-lucide="package"></i>
+
+                <i data-lucide="arrow-up-right"
+                   class="feature-arrow"></i>
+
+            </div>
+
+            <div class="feature-content">
+
+                <span>03 / EQUIPMENT</span>
+
+                <h3>GEAR UP.</h3>
+
+            </div>
+
+            <span class="feature-link">
+                Browse Equipment
+                <i data-lucide="arrow-right"></i>
+            </span>
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<!-- MY ACTIVITY -->
+
+<section class="customer-section" id="activity">
+
+    <div class="customer-section-heading">
+
+        <h2>My Activity</h2>
+
+    </div>
+
+    <div class="customer-activity-panel">
+
+
+        <!-- REGISTRATIONS -->
+
+        <a href="{{ url_for('customer_registrations') }}"
+           class="customer-activity-row">
+
+            <div class="activity-icon">
+                <i data-lucide="clipboard-list"></i>
+            </div>
+
+            <div class="activity-info">
+
+                <h3>My Registrations</h3>
+
+                <p>{{ my_sessions }} upcoming sessions</p>
+
+            </div>
+
+            <span class="activity-arrow">
+                <i data-lucide="arrow-right"></i>
+            </span>
+
+        </a>
+
+
+        <!-- TEAMS -->
+
+        <a href="{{ url_for('customer_teams') }}"
+           class="customer-activity-row">
+
+            <div class="activity-icon">
+                <i data-lucide="users"></i>
+            </div>
+
+            <div class="activity-info">
+
+                <h3>My Teams</h3>
+
+                <p>{{ my_teams }} team memberships</p>
+
+            </div>
+
+            <span class="activity-arrow">
+                <i data-lucide="arrow-right"></i>
+            </span>
+
+        </a>
+
+
+        <!-- CHECKOUTS -->
+
+        <a href="{{ url_for('customer_checkouts') }}"
+           class="customer-activity-row">
+
+            <div class="activity-icon">
+                <i data-lucide="arrow-left-right"></i>
+            </div>
+
+            <div class="activity-info">
+
+                <h3>My Equipment</h3>
+
+                <p>{{ my_gear }} pending or active requests</p>
+
+            </div>
+
+            <span class="activity-arrow">
+                <i data-lucide="arrow-right"></i>
+            </span>
+
+        </a>
+
+    </div>
+
+</section>
+
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "customer_base.html" %}
+
+{% block title %}Hoop House | Teams{% endblock %}
+
+{% block content %}
+
+<section class="player-page-banner">
+
+    <div>
+        <span>HOOP HOUSE / 03</span>
+        <h1>BUILD YOUR SQUAD.</h1>
+        <p>Teams</p>
+    </div>
+
+    <i data-lucide="users"></i>
+
+</section>
+
+<div class="customer-section-heading">
+
+    <h2>Explore Teams</h2>
+
+    <button class="customer-primary-btn"
+            onclick="document.getElementById('createTeam').showModal()">
+
+        <i data-lucide="plus"></i>
+
+        Create Team
+
+    </button>
+
+</div>
+
+<div class="player-card-grid">
+
+    {% for team in teams %}
+
+        <article class="player-card">
+
+            <div class="player-card-art">
+
+                <i data-lucide="shield"></i>
+
+                <span>HH</span>
+
+            </div>
+
+            <div class="player-card-content">
+
+                <h3>{{ team.name }}</h3>
+
+                <p>{{ team.description or 'Hoop House Team' }}</p>
+
+                <div class="player-card-meta">
+
+                    <span>
+                        <i data-lucide="users"></i>
+                        {{ team.member_count }}/{{ team.max_players }}
+                    </span>
+
+                    <span>
+                        {{ 'Recruiting' if team.recruiting else 'Closed' }}
+                    </span>
+
+                </div>
+
+                {% if team.is_captain %}
+
+                    <span class="player-status registered">
+                        Captain
+                    </span>
+
+                {% elif team.is_member %}
+
+                    <span class="player-status registered">
+                        Member
+                    </span>
+
+                {% elif team.request_status == 'pending' %}
+
+                    <span class="player-status requested">
+                        Request Pending
+                    </span>
+
+                {% elif team.recruiting
+                      and team.member_count < team.max_players %}
+
+                    <form method="POST"
+                          action="{{ url_for('customer_join_team', team_id=team.id) }}">
+
+                        <button class="customer-primary-btn">
+                            Request to Join
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <button class="session-full-btn" disabled>
+                        Unavailable
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    {% else %}
+
+        <div class="customer-empty-state">
+            <h3>No teams yet.</h3>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+<dialog class="player-dialog" id="createTeam">
+
+    <form method="POST"
+          action="{{ url_for('customer_create_team') }}">
+
+        <div class="customer-section-heading">
+
+            <h2>Create Team</h2>
+
+            <button type="button"
+                    class="player-outline-btn"
+                    onclick="document.getElementById('createTeam').close()">
+
+                Close
+
+            </button>
+
+        </div>
+
+        <label>Team Name</label>
+
+        <input name="name"
+               maxlength="100"
+               required>
+
+        <label>Description</label>
+
+        <textarea name="description"
+                  maxlength="255"></textarea>
+
+        <label>Maximum Players</label>
+
+        <input type="number"
+               name="max_players"
+               min="1"
+               value="8"
+               required>
+
+        <button class="customer-primary-btn">
+            Create Team
+        </button>
+
+    </form>
+
+</dialog>
+
+{% endblock %}

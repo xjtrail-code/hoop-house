@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Hoop House{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/customer.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Barlow+Condensed:ital,wght@1,700;1,800;1,900&display=swap"
+          rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+</head>
+
+<body class="customer-body">
+
+    {% include "customer_nav.html" %}
+
+    <main class="customer-main">
+
+        {% with messages = get_flashed_messages() %}
+
+            {% for message in messages %}
+
+                <div class="customer-alert">
+
+                    <i data-lucide="info"></i>
+
+                    <span>{{ message }}</span>
+
+                    <button type="button"
+                            onclick="this.parentElement.remove()"
+                            aria-label="Dismiss">
+
+                        <i data-lucide="x"></i>
+
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+
+        <footer class="customer-footer">
+
+            <div class="customer-footer-brand">
+
+                <strong>HOOP<span>HOUSE.</span></strong>
+
+                <p>Own the Court.</p>
+
+            </div>
+
+        </footer>
+
+    </main>
+
+    <script>
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+    </script>
+
+</body>
+</html>

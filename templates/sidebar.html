@@ -85,14 +85,14 @@
         </a>
 
         <!-- REPORTS -->
-        <a href="#" class="pending-link">
+        <a href="{{ url_for('reports') }}"
+            class="{{ 'active' if request.endpoint == 'reports' else '' }}">
 
-            <i data-lucide="chart-column"></i>
-            Reports
-
-        </a>
-
-    </nav>
+         <i data-lucide="chart-no-axes-combined"></i>
+        Reports
+         </a>
+   
+        </nav>
 
     <!-- LOGOUT -->
     <div class="sidebar-bottom">

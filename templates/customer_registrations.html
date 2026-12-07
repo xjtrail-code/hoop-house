@@ -1,0 +1,85 @@
+{% extends "customer_base.html" %}
+
+{% block title %}Hoop House | Registrations{% endblock %}
+
+{% block content %}
+
+<section class="player-page-banner">
+
+    <div>
+        <span>HOOP HOUSE / 02</span>
+        <h1>YOUR RUNS.</h1>
+        <p>My Registrations</p>
+    </div>
+
+    <i data-lucide="clipboard-list"></i>
+
+</section>
+
+<div class="player-record-list">
+
+    {% for registration, session in records %}
+
+        <article class="player-record">
+
+            <div class="session-date-block">
+
+                <span>{{ session.starts_at.strftime('%b') | upper }}</span>
+
+                <strong>{{ session.starts_at.strftime('%d') }}</strong>
+
+            </div>
+
+            <div class="player-record-info">
+
+                <h3>{{ session.title }}</h3>
+
+                <p>{{ session.starts_at.strftime('%I:%M %p') }}</p>
+
+                <span class="player-status {{ registration.status }}">
+
+                    {{ registration.status | title }}
+
+                </span>
+
+            </div>
+
+            {% if registration.status == 'registered'
+                  and session.starts_at > now %}
+
+                <form method="POST"
+                      action="{{ url_for('customer_cancel_registration', registration_id=registration.id) }}">
+
+                    <button class="player-outline-btn"
+                            onclick="return confirm('Cancel this registration?')">
+
+                        Cancel
+
+                    </button>
+
+                </form>
+
+            {% endif %}
+
+        </article>
+
+    {% else %}
+
+        <div class="customer-empty-state">
+
+            <h3>No registrations yet.</h3>
+
+            <a href="{{ url_for('customer_sessions') }}"
+               class="customer-primary-btn">
+
+                Find a Session
+
+            </a>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

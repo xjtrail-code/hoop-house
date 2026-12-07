@@ -6884,3 +6884,864 @@ td {
     }
 
 }
+
+
+/* ========================================
+   HOOP HOUSE - REPORTS & ANALYTICS
+======================================== */
+
+.hh-reports {
+    --report-navy: #14243b;
+    --report-orange: #f97316;
+    --report-muted: #8490a1;
+    --report-border: #e5e9ef;
+
+    width: 100%;
+    padding: 28px;
+    color: #172338;
+    font-family: inherit;
+    box-sizing: border-box;
+}
+
+.hh-reports * {
+    box-sizing: border-box;
+}
+
+/* Page Header */
+
+.hh-reports .reports-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.hh-reports .reports-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--report-muted);
+}
+
+.hh-reports .reports-header h1 {
+    font-size: 29px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    margin: 8px 0 5px;
+}
+
+.hh-reports .reports-header p {
+    color: var(--report-muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+.hh-reports .export-btn {
+    background: var(--report-navy);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 19px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.hh-reports .export-btn:hover {
+    background: var(--report-orange);
+}
+
+/* Performance Banner */
+
+.hh-reports .performance-banner {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(
+        115deg,
+        #101e31,
+        #1c304b
+    );
+    border-radius: 13px;
+    padding: 28px 32px;
+    color: white;
+    margin-bottom: 30px;
+}
+
+.hh-reports .banner-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    position: relative;
+    z-index: 1;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    color: #fb923c;
+}
+
+.hh-reports .banner-top span:last-child {
+    color: #a8b4c5;
+}
+
+.hh-reports .performance-banner h2 {
+    position: relative;
+    z-index: 1;
+    font-size: 31px;
+    font-weight: 750;
+    letter-spacing: -1px;
+    margin: 23px 0 6px;
+    color: white;
+}
+
+.hh-reports .performance-banner p {
+    position: relative;
+    z-index: 1;
+    color: #aebacc;
+    font-size: 13px;
+    margin: 0;
+}
+
+/* Subtle Court Background */
+
+.hh-reports .court-decoration {
+    position: absolute;
+    width: 340px;
+    height: 270px;
+    right: -65px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 2px solid rgba(255,255,255,0.07);
+    pointer-events: none;
+}
+
+.hh-reports .court-decoration::before {
+    content: "";
+    position: absolute;
+    width: 220px;
+    height: 220px;
+    right: -110px;
+    top: 23px;
+    border-radius: 50%;
+    border: 2px solid rgba(255,255,255,0.07);
+}
+
+.hh-reports .court-decoration::after {
+    content: "";
+    position: absolute;
+    width: 110px;
+    height: 100px;
+    right: 0;
+    top: 83px;
+    border: 2px solid rgba(255,255,255,0.07);
+}
+
+.hh-reports .banner-stats {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    max-width: 650px;
+    margin-top: 27px;
+    padding-top: 22px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+}
+
+.hh-reports .banner-stats strong {
+    display: block;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.hh-reports .banner-stats span {
+    display: block;
+    color: #aebacc;
+    font-size: 10px;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+    margin-top: 5px;
+}
+
+.hh-reports .orange-text {
+    color: #fb923c;
+}
+
+/* Section Heading */
+
+.hh-reports .reports-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 13px;
+}
+
+.hh-reports .reports-section-heading h2 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+}
+
+.hh-reports .reports-section-heading > span {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.4px;
+    color: var(--report-muted);
+}
+
+/* Performance Scoreboard */
+
+.hh-reports .performance-scoreboard {
+    background: #fff;
+    border: 1px solid var(--report-border);
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 25px;
+}
+
+.hh-reports .customer-performance {
+    padding: 23px 25px;
+}
+
+.hh-reports .metric-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.hh-reports .metric-heading,
+.hh-reports .metric-label {
+    color: #778498;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.3px;
+}
+
+.hh-reports .positive-trend {
+    color: #16835c;
+    background: #edf8f2;
+    border-radius: 5px;
+    padding: 5px 9px;
+    letter-spacing: 0;
+    font-size: 11px;
+}
+
+.hh-reports .customer-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    margin-top: 18px;
+}
+
+.hh-reports .customer-content h3,
+.hh-reports .metric-value h3 {
+    font-size: 31px;
+    font-weight: 750;
+    letter-spacing: -1.3px;
+    line-height: 1.1;
+    margin: 0;
+}
+
+.hh-reports .customer-content p,
+.hh-reports .scoreboard-metric p {
+    color: var(--report-muted);
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+.hh-reports .customer-trend {
+    width: 38%;
+    max-width: 300px;
+    min-width: 100px;
+    height: 75px;
+}
+
+/* Court and Team Metrics */
+
+.hh-reports .scoreboard-middle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-top: 1px solid var(--report-border);
+}
+
+.hh-reports .scoreboard-metric {
+    padding: 23px 25px;
+    min-width: 0;
+}
+
+.hh-reports .scoreboard-metric + .scoreboard-metric {
+    border-left: 1px solid var(--report-border);
+}
+
+.hh-reports .metric-value {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.hh-reports .metric-value > span {
+    font-size: 12px;
+    color: var(--report-muted);
+}
+
+.hh-reports .mini-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 9px;
+    height: 47px;
+    max-width: 240px;
+    margin: 17px 0 12px;
+}
+
+.hh-reports .mini-bars i {
+    display: block;
+    flex: 1;
+    background: #a6b0be;
+    border-radius: 3px 3px 0 0;
+}
+
+.hh-reports .mini-bars .highlight {
+    background: var(--report-orange);
+}
+
+/* Team Markers */
+
+.hh-reports .team-markers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    max-width: 180px;
+    margin: 17px 0 12px;
+}
+
+.hh-reports .team-marker {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #344964;
+    color: #fff;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 600;
+    height: 21px;
+}
+
+.hh-reports .team-marker.highlight {
+    background: var(--report-orange);
+}
+
+/* Equipment Returns */
+
+.hh-reports .returns-performance {
+    background: var(--report-navy);
+    color: #fff;
+    padding: 23px 25px;
+}
+
+.hh-reports .returns-performance .metric-label {
+    color: #aab7c9;
+}
+
+.hh-reports .returns-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 13px 0 17px;
+}
+
+.hh-reports .returns-heading strong {
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.hh-reports .returns-heading span {
+    font-size: 12px;
+    color: #aab7c9;
+    margin-left: 5px;
+}
+
+.hh-reports .return-progress {
+    height: 7px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.hh-reports .return-progress > div {
+    height: 100%;
+    background: var(--report-orange);
+    border-radius: 10px;
+}
+
+.hh-reports .returns-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 11px;
+    font-size: 11px;
+    color: #aab7c9;
+}
+
+.hh-reports .returns-footer span:last-child {
+    color: #fb923c;
+}
+
+/* Report Panels */
+
+.hh-reports .reports-grid {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.hh-reports .report-panel {
+    background: #fff;
+    border: 1px solid var(--report-border);
+    border-radius: 12px;
+    padding: 23px;
+    min-width: 0;
+}
+
+.hh-reports .panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.hh-reports .panel-heading h2 {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 6px;
+}
+
+.hh-reports .panel-heading p {
+    color: var(--report-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.hh-reports .panel-tag {
+    color: #7b8798;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    background: #f2f4f7;
+    padding: 6px 9px;
+    border-radius: 4px;
+    white-space: nowrap;
+}
+
+/* Attendance Chart */
+
+.hh-reports .attendance-chart {
+    display: flex;
+    gap: 13px;
+    height: 205px;
+    margin-top: 30px;
+}
+
+.hh-reports .chart-scale {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: var(--report-muted);
+    font-size: 10px;
+    padding-bottom: 25px;
+}
+
+.hh-reports .chart-columns {
+    display: flex;
+    justify-content: space-around;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+}
+
+.hh-reports .chart-column {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.hh-reports .bar-track {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    height: 180px;
+    width: 100%;
+    background: repeating-linear-gradient(
+        to top,
+        #e9edf2 0,
+        #e9edf2 1px,
+        transparent 1px,
+        transparent 45px
+    );
+}
+
+.hh-reports .attendance-bar {
+    position: relative;
+    width: 75%;
+    max-width: 32px;
+    background: #344964;
+    border-radius: 4px 4px 0 0;
+    transition: opacity 0.2s;
+}
+
+.hh-reports .attendance-bar.highlight {
+    background: var(--report-orange);
+}
+
+.hh-reports .attendance-bar:hover {
+    opacity: 0.8;
+}
+
+.hh-reports .attendance-bar > span {
+    position: absolute;
+    top: -18px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: #778498;
+}
+
+.hh-reports .chart-day {
+    font-size: 10px;
+    color: #778498;
+    margin-top: 11px;
+}
+
+.hh-reports .chart-insight {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border-top: 1px solid var(--report-border);
+    padding-top: 15px;
+    margin-top: 15px;
+    font-size: 11px;
+    color: #778498;
+}
+
+.hh-reports .insight-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--report-orange);
+}
+
+/* Equipment Rankings */
+
+.hh-reports .equipment-rankings {
+    display: flex;
+    flex-direction: column;
+    gap: 19px;
+}
+
+.hh-reports .equipment-ranking {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.hh-reports .ranking-number {
+    width: 35px;
+    height: 35px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--report-navy);
+    color: #fb923c;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 6px;
+}
+
+.hh-reports .ranking-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.hh-reports .ranking-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    margin-bottom: 8px;
+}
+
+.hh-reports .ranking-track {
+    height: 5px;
+    background: #edf0f4;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.hh-reports .ranking-track > div {
+    height: 100%;
+    background: #344964;
+    border-radius: 10px;
+}
+
+.hh-reports .ranking-track .highlight {
+    background: var(--report-orange);
+}
+
+/* Equipment Circulation */
+
+.hh-reports .circulation-panel {
+    margin-bottom: 20px;
+}
+
+.hh-reports .circulation-content {
+    display: flex;
+    align-items: center;
+    gap: 45px;
+    padding: 5px 15px 10px;
+}
+
+.hh-reports .return-ring {
+    width: 145px;
+    height: 145px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+        #f97316 0% 94%,
+        #e9edf2 94% 100%
+    );
+    padding: 11px;
+}
+
+.hh-reports .return-ring-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.hh-reports .return-ring-inner strong {
+    font-size: 29px;
+    letter-spacing: -1px;
+}
+
+.hh-reports .return-ring-inner span {
+    font-size: 11px;
+    color: var(--report-muted);
+    margin-top: 4px;
+}
+
+.hh-reports .circulation-details {
+    flex: 1;
+}
+
+.hh-reports .circulation-details > div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 0;
+    border-bottom: 1px solid var(--report-border);
+    font-size: 13px;
+}
+
+.hh-reports .circulation-details > div:last-child {
+    border-bottom: none;
+}
+
+.hh-reports .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-right: 9px;
+}
+
+.hh-reports .status-dot.returned {
+    background: var(--report-orange);
+}
+
+.hh-reports .status-dot.checked-out {
+    background: #344964;
+}
+
+.hh-reports .status-dot.overdue {
+    background: #dc5252;
+}
+
+.hh-reports .overdue-text {
+    color: #dc5252;
+}
+
+/* Session Performance Table */
+
+.hh-reports .report-table-wrapper {
+    overflow-x: auto;
+}
+
+.hh-reports .reports-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.hh-reports .reports-table th {
+    background: #f5f7fa;
+    color: #778498;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    padding: 13px 15px;
+}
+
+.hh-reports .reports-table td {
+    font-size: 12px;
+    padding: 19px 15px;
+    border-bottom: 1px solid var(--report-border);
+}
+
+.hh-reports .reports-table td:first-child {
+    font-weight: 600;
+}
+
+.hh-reports .reports-table tr:last-child td {
+    border-bottom: none;
+}
+
+.hh-reports .reports-table tbody tr:hover {
+    background: #fafbfc;
+}
+
+.hh-reports .utilization {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.hh-reports .utilization-track {
+    width: 100px;
+    height: 5px;
+    background: #edf0f4;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.hh-reports .utilization-track > div {
+    height: 100%;
+    background: var(--report-orange);
+    border-radius: 10px;
+}
+
+.hh-reports .utilization > span {
+    font-size: 11px;
+    color: #778498;
+}
+
+/* Footer */
+
+.hh-reports .reports-footer {
+    margin-top: 28px;
+    padding-bottom: 10px;
+    text-align: center;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: #a0aaba;
+}
+
+/* Responsive Layout */
+
+@media (max-width: 1000px) {
+
+    .hh-reports .reports-grid {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .hh-reports {
+        padding: 15px;
+    }
+
+    .hh-reports .reports-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .hh-reports .performance-banner {
+        padding: 23px 20px;
+    }
+
+    .hh-reports .banner-stats {
+        gap: 10px;
+    }
+
+    .hh-reports .banner-stats strong {
+        font-size: 24px;
+    }
+
+    .hh-reports .banner-stats span {
+        font-size: 8px;
+    }
+
+    .hh-reports .scoreboard-metric {
+        padding: 20px 15px;
+    }
+
+    .hh-reports .metric-value {
+        flex-wrap: wrap;
+    }
+
+    .hh-reports .circulation-content {
+        gap: 20px;
+        padding: 0;
+    }
+
+    .hh-reports .return-ring {
+        width: 110px;
+        height: 110px;
+        padding: 8px;
+    }
+
+    .hh-reports .report-panel {
+        padding: 17px;
+    }
+
+}
+
+/* Print Report */
+
+@media print {
+
+    .hh-reports .export-btn {
+        display: none;
+    }
+
+    .hh-reports {
+        padding: 0;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .hh-reports .report-panel,
+    .hh-reports .performance-scoreboard,
+    .hh-reports .performance-banner {
+        break-inside: avoid;
+    }
+
+}

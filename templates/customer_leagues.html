@@ -1,0 +1,72 @@
+{% extends "customer_base.html" %}
+
+{% block title %}Hoop House | Leagues{% endblock %}
+
+{% block content %}
+
+<section class="player-page-banner">
+
+    <div>
+        <span>HOOP HOUSE / 04</span>
+        <h1>PLAY TO WIN.</h1>
+        <p>Leagues</p>
+    </div>
+
+    <i data-lucide="trophy"></i>
+
+</section>
+
+<div class="player-card-grid">
+
+    {% for league in leagues %}
+
+        <article class="player-card">
+
+            <div class="player-card-art league-art">
+
+                <i data-lucide="trophy"></i>
+
+            </div>
+
+            <div class="player-card-content">
+
+                <span class="customer-eyebrow">
+                    {{ league.season }}
+                </span>
+
+                <h3>{{ league.name }}</h3>
+
+                <p>{{ league.team_count }} participating teams</p>
+
+                <div class="player-roster">
+
+                    {% for team in league.teams %}
+
+                        <div>
+                            <i data-lucide="shield"></i>
+                            {{ team.name }}
+                        </div>
+
+                    {% else %}
+
+                        <p>No enrolled teams yet.</p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </article>
+
+    {% else %}
+
+        <div class="customer-empty-state">
+            <h3>No leagues available.</h3>
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

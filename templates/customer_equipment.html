@@ -1,0 +1,99 @@
+{% extends "customer_base.html" %}
+
+{% block title %}Hoop House | Equipment{% endblock %}
+
+{% block content %}
+
+<!-- PAGE BANNER -->
+
+<section class="player-page-banner">
+
+    <div>
+        <span>HOOP HOUSE / 05</span>
+        <h1>GEAR UP.</h1>
+        <p>Equipment</p>
+    </div>
+
+    <i data-lucide="package"></i>
+
+</section>
+
+
+<!-- EQUIPMENT GRID -->
+
+<div class="player-card-grid">
+
+    {% for item in equipment %}
+
+        <article class="player-card">
+
+            <div class="player-card-art equipment-art">
+
+                <i data-lucide="package"></i>
+
+            </div>
+
+            <div class="player-card-content">
+
+                <h3>{{ item.name }}</h3>
+
+                <p>{{ item.available_quantity }} available</p>
+
+                {% if item.available_quantity > 0 %}
+
+                    <form class="player-equipment-form"
+                          method="POST"
+                          action="{{ url_for('customer_request_equipment', equipment_id=item.id) }}">
+
+                        <input type="number"
+                               name="quantity"
+                               aria-label="Quantity"
+                               min="1"
+                               max="{{ item.available_quantity }}"
+                               value="1"
+                               required>
+
+                        <button type="submit"
+                                class="customer-primary-btn">
+
+                            Request
+
+                            <i data-lucide="arrow-right"></i>
+
+                        </button>
+
+                    </form>
+
+                {% else %}
+
+                    <button class="session-full-btn" disabled>
+
+                        Unavailable
+
+                    </button>
+
+                {% endif %}
+
+            </div>
+
+        </article>
+
+    {% else %}
+
+        <div class="customer-empty-state">
+
+            <div class="empty-state-icon">
+                <i data-lucide="package"></i>
+            </div>
+
+            <h3>No Equipment Available</h3>
+
+            <p>Check back for available equipment.</p>
+
+        </div>
+
+    {% endfor %}
+
+</div>
+
+{% endblock %}

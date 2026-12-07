@@ -1,4 +1,3 @@
-﻿
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7,7 +6,8 @@
 
     <title>Staff Dashboard | Hoop House</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
           rel="stylesheet">
@@ -17,9 +17,7 @@
 
 <body>
 
-    <!-- SIDEBAR -->
     {% include "sidebar.html" %}
-
 
     <!-- MAIN CONTENT -->
     <main class="main-content">
@@ -46,69 +44,95 @@
 
         </header>
 
-
         <div class="dashboard-content">
 
             {% with messages = get_flashed_messages() %}
                 {% for message in messages %}
-                    <div class="flash-message">{{ message }}</div>
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
                 {% endfor %}
             {% endwith %}
 
             <!-- PAGE HEADING -->
             <div class="page-heading">
-                <span class="eyebrow">FACILITY MANAGEMENT</span>
+
+                <span class="eyebrow">
+                    FACILITY MANAGEMENT
+                </span>
 
                 <h1>Dashboard Overview</h1>
 
-                <p>Welcome back, {{ current_user.name }}.
-                   Here's what's happening at Hoop House.</p>
-            </div>
+                <p>
+                    Welcome back, {{ current_user.name }}.
+                    Here's what's happening at Hoop House.
+                </p>
 
+            </div>
 
             <!-- WELCOME BANNER -->
             <section class="welcome-banner">
 
                 <div class="banner-content">
 
-                    <span class="banner-label">HOOP HOUSE STAFF</span>
+                    <span class="banner-label">
+                        HOOP HOUSE STAFF
+                    </span>
 
                     <h2>Keep the game moving.</h2>
 
-                    <p>Manage your facility, players, gym sessions,
-                       and equipment all in one place.</p>
+                    <p>
+                        Manage your facility, players, gym sessions,
+                        and equipment all in one place.
+                    </p>
 
                     <a href="{{ url_for('gym_sessions') }}"
-   class="primary-button">
-    <i data-lucide="plus"></i>
-    Create Gym Session
-</a>
+                       class="primary-button">
+
+                        <i data-lucide="plus"></i>
+                        Create Gym Session
+
+                    </a>
+
                 </div>
 
                 <div class="court-decoration">
 
                     <svg viewBox="0 0 220 150" fill="none">
+
                         <g stroke="currentColor" stroke-width="2">
-                            <rect x="5" y="5" width="210" height="140" rx="4"/>
+
+                            <rect x="5" y="5" width="210"
+                                  height="140" rx="4"/>
+
                             <path d="M110 5V145"/>
+
                             <circle cx="110" cy="75" r="24"/>
+
                             <path d="M5 45H40V105H5"/>
+
                             <path d="M215 45H180V105H215"/>
+
                             <path d="M5 20A55 55 0 0 1 5 130"/>
+
                             <path d="M215 20A55 55 0 0 0 215 130"/>
+
                             <circle cx="40" cy="75" r="20"/>
+
                             <circle cx="180" cy="75" r="20"/>
+
                         </g>
+
                     </svg>
 
                 </div>
 
             </section>
 
-
             <!-- STATISTICS -->
             <section class="stats-grid">
 
+                <!-- TOTAL CUSTOMERS -->
                 <div class="stat-card">
 
                     <div class="stat-icon">
@@ -116,11 +140,14 @@
                     </div>
 
                     <p>Total Customers</p>
+
                     <h2>{{ total_customers }}</h2>
+
                     <span>Registered accounts</span>
 
                 </div>
 
+                <!-- GYM SESSIONS -->
                 <div class="stat-card">
 
                     <div class="stat-icon">
@@ -128,11 +155,14 @@
                     </div>
 
                     <p>Gym Sessions</p>
+
                     <h2>{{ total_sessions }}</h2>
+
                     <span>Total sessions created</span>
 
                 </div>
 
+                <!-- REGISTERED TEAMS -->
                 <div class="stat-card">
 
                     <div class="stat-icon">
@@ -140,11 +170,14 @@
                     </div>
 
                     <p>Registered Teams</p>
+
                     <h2>{{ total_teams }}</h2>
+
                     <span>Teams in the system</span>
 
                 </div>
 
+                <!-- PENDING REQUESTS -->
                 <div class="stat-card">
 
                     <div class="stat-icon">
@@ -152,13 +185,14 @@
                     </div>
 
                     <p>Pending Requests</p>
+
                     <h2>{{ pending_requests }}</h2>
+
                     <span>Equipment checkout requests</span>
 
                 </div>
 
             </section>
-
 
             <!-- DASHBOARD PANELS -->
             <section class="panels-grid">
@@ -173,8 +207,11 @@
                             <p>Monitor registrations and capacity.</p>
                         </div>
 
-                        <a href="#" class="view-link pending-link">
+                        <a href="{{ url_for('gym_sessions') }}"
+                           class="view-link">
+
                             View All
+
                         </a>
 
                     </div>
@@ -186,13 +223,15 @@
                             <div class="session-top">
 
                                 <div>
+
                                     <h4>{{ session.title }}</h4>
 
                                     <p>
                                         {{ session.starts_at.strftime(
-                                            '%b %d, %Y Â· %I:%M %p'
+                                            '%b %d, %Y · %I:%M %p'
                                         ) }}
                                     </p>
+
                                 </div>
 
                                 <span class="capacity">
@@ -204,8 +243,12 @@
                             <div class="progress-bar">
 
                                 <div class="progress-fill
-                                    {% if session.percentage >= 100 %}full{% endif %}"
-                                    style="width: {{ session.percentage }}%;">
+                                    {% if session.percentage >= 100 %}
+                                        full
+                                    {% endif %}"
+
+                                    data-percentage="{{ session.percentage }}">
+
                                 </div>
 
                             </div>
@@ -215,14 +258,16 @@
                     {% else %}
 
                         <div class="empty-state">
+
                             <i data-lucide="calendar-days"></i>
+
                             <p>No upcoming gym sessions.</p>
+
                         </div>
 
                     {% endfor %}
 
                 </div>
-
 
                 <!-- EQUIPMENT OVERVIEW -->
                 <div class="panel">
@@ -234,8 +279,11 @@
                             <p>Current facility inventory.</p>
                         </div>
 
-                        <a href="#" class="view-link pending-link">
+                        <a href="{{ url_for('inventory') }}"
+                           class="view-link">
+
                             View All
+
                         </a>
 
                     </div>
@@ -245,11 +293,13 @@
                         <table>
 
                             <thead>
+
                                 <tr>
                                     <th>Equipment</th>
                                     <th>Available</th>
                                     <th>Status</th>
                                 </tr>
+
                             </thead>
 
                             <tbody>
@@ -258,7 +308,9 @@
 
                                     <tr>
 
-                                        <td>{{ item.name }}</td>
+                                        <td>
+                                            {{ item.name }}
+                                        </td>
 
                                         <td>
                                             {{ item.available_quantity }}
@@ -294,9 +346,11 @@
                                 {% else %}
 
                                     <tr>
+
                                         <td colspan="3" class="empty-table">
                                             No equipment added yet.
                                         </td>
+
                                     </tr>
 
                                 {% endfor %}
@@ -311,45 +365,69 @@
 
             </section>
 
-
             <!-- QUICK ACTIONS -->
             <section class="panel quick-actions">
 
                 <div class="panel-header">
+
                     <div>
                         <h3>Quick Actions</h3>
                         <p>Frequently used management tools.</p>
                     </div>
+
                 </div>
 
                 <div class="actions-grid">
 
-                    <a href="#" class="action-card pending-link">
+                    <!-- CREATE SESSION -->
+                    <a href="{{ url_for('gym_sessions') }}"
+                       class="action-card">
+
                         <i data-lucide="calendar-plus"></i>
+
                         Create Session
+
                     </a>
 
-                    <a href="#" class="action-card pending-link">
+                    <!-- ADD EQUIPMENT -->
+                    <a href="{{ url_for('inventory') }}"
+                       class="action-card">
+
                         <i data-lucide="package-plus"></i>
+
                         Add Equipment
+
                     </a>
 
-                    <a href="#" class="action-card pending-link">
+                    <!-- CREATE LEAGUE -->
+                    <a href="{{ url_for('leagues') }}"
+                       class="action-card">
+
                         <i data-lucide="trophy"></i>
+
                         Create League
+
                     </a>
 
-                    <a href="#" class="action-card pending-link">
+                    <!-- VIEW REQUESTS -->
+                    <a href="{{ url_for('checkouts') }}"
+                       class="action-card">
+
                         <i data-lucide="clipboard-check"></i>
+
                         View Requests
+
                     </a>
 
                 </div>
 
             </section>
 
+            <!-- FOOTER -->
             <footer class="footer">
+
                 &copy; 2026 Hoop House. Facility Management System.
+
             </footer>
 
         </div>
@@ -357,18 +435,31 @@
     </main>
 
     <script>
+
+        // INITIALIZE LUCIDE ICONS
+
         if (window.lucide) {
             lucide.createIcons();
         }
 
-        document.querySelectorAll(".pending-link").forEach(link => {
-            link.addEventListener("click", event => {
-                event.preventDefault();
-                alert("This feature is coming soon.");
-            });
+        // SESSION CAPACITY PROGRESS BARS
+
+        document.querySelectorAll(
+            ".progress-fill[data-percentage]"
+        ).forEach(fill => {
+
+            const percentage = Number(fill.dataset.percentage);
+
+            if (Number.isFinite(percentage)) {
+
+                fill.style.width =
+                    `${Math.max(0, Math.min(100, percentage))}%`;
+
+            }
+
         });
+
     </script>
 
 </body>
 </html>
-

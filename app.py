@@ -166,7 +166,74 @@ def dashboard():
             equipment=equipment
         )
 
-    return render_template("dashboard.html")
+        # CUSTOMER DASHBOARD
+
+    my_sessions = Registration.query.join(
+        GymSession,
+        Registration.session_id == GymSession.id
+    ).filter(
+        Registration.user_id == current_user.id,
+        Registration.status == "registered",
+        GymSession.starts_at >= datetime.now()
+    ).count()
+
+    my_teams = Team.query.filter(
+        db.or_(
+            Team.captain_id == current_user.id,
+            Team.id.in_(
+                db.session.query(TeamMembership.team_id)
+                .filter(
+                    TeamMembership.user_id == current_user.id
+                )
+            )
+        )
+    ).count()
+
+    my_gear = EquipmentCheckout.query.filter(
+        EquipmentCheckout.user_id == current_user.id,
+        EquipmentCheckout.status.in_(
+            ["requested", "checked_out"]
+        )
+    ).count()
+
+    upcoming_sessions = GymSession.query.filter(
+        GymSession.starts_at >= datetime.now()
+    ).order_by(
+        GymSession.starts_at.asc()
+    ).all()
+
+    sessions = []
+
+    for session in upcoming_sessions:
+
+        registered = Registration.query.filter_by(
+            session_id=session.id,
+            status="registered"
+        ).count()
+
+        already_registered = Registration.query.filter_by(
+            session_id=session.id,
+            user_id=current_user.id,
+            status="registered"
+        ).first() is not None
+
+        sessions.append({
+            "id": session.id,
+            "title": session.title,
+            "starts_at": session.starts_at,
+            "capacity": session.capacity,
+            "registered": registered,
+            "available": max(session.capacity - registered, 0),
+            "already_registered": already_registered
+        })
+
+    return render_template(
+        "dashboard.html",
+        my_sessions=my_sessions,
+        my_teams=my_teams,
+        my_gear=my_gear,
+        sessions=sessions
+    )
 
 @app.route("/staff/gym-sessions")
 @login_required
@@ -1716,6 +1783,708 @@ def edit_customer(customer_id):
     flash("Customer information updated successfully.")
 
     return redirect(url_for("customers"))
+
+
+# REPORTS & ANALYTICS
+
+@app.route("/staff/reports")
+@login_required
+def reports():
+
+    if current_user.role != "staff":
+        abort(403)
+
+    # CUSTOMER STATISTICS
+
+    total_customers = User.query.filter_by(
+        role="customer"
+    ).count()
+
+    # GYM SESSION STATISTICS
+
+    total_sessions = GymSession.query.count()
+
+    total_registrations = Registration.query.filter_by(
+        status="registered"
+    ).count()
+
+    cancelled_registrations = Registration.query.filter_by(
+        status="cancelled"
+    ).count()
+
+    # TEAM AND LEAGUE STATISTICS
+
+    total_teams = Team.query.count()
+
+    total_leagues = League.query.count()
+
+    # EQUIPMENT STATISTICS
+
+    equipment_records = Equipment.query.all()
+
+    total_equipment = sum(
+        item.total_quantity for item in equipment_records
+    )
+
+    available_equipment = sum(
+        item.available_quantity for item in equipment_records
+    )
+
+    damaged_equipment = sum(
+        item.damaged_quantity for item in equipment_records
+    )
+
+    # CHECKOUT STATISTICS
+
+    checkout_records = EquipmentCheckout.query.all()
+
+    total_checkouts = sum(
+        1 for checkout in checkout_records
+        if checkout.status in ["checked_out", "returned"]
+    )
+
+    returned_items = sum(
+        checkout.quantity for checkout in checkout_records
+        if checkout.status == "returned"
+    )
+
+    outstanding_items = sum(
+        checkout.quantity for checkout in checkout_records
+        if checkout.status == "checked_out"
+    )
+
+    pending_requests = sum(
+        1 for checkout in checkout_records
+        if checkout.status == "requested"
+    )
+
+    issued_items = returned_items + outstanding_items
+
+    return_rate = (
+        round(returned_items / issued_items * 100)
+        if issued_items else 0
+    )
+
+    # CUSTOMER PARTICIPATION
+
+    participating_ids = {
+        registration.user_id
+        for registration in Registration.query.filter_by(
+            status="registered"
+        ).all()
+    }
+
+    participating_ids.update(
+        membership.user_id
+        for membership in TeamMembership.query.all()
+    )
+
+    participating_ids.update(
+        team.captain_id for team in Team.query.all()
+    )
+
+    participating_ids.update(
+        checkout.user_id
+        for checkout in checkout_records
+        if checkout.status in ["checked_out", "returned"]
+    )
+
+    active_customers = User.query.filter(
+        User.role == "customer",
+        User.id.in_(participating_ids)
+    ).count()
+
+    participation_rate = (
+        round(active_customers / total_customers * 100)
+        if total_customers else 0
+    )
+
+    # MOST USED EQUIPMENT
+
+    equipment_usage = []
+
+    for item in equipment_records:
+
+        count = sum(
+            checkout.quantity
+            for checkout in checkout_records
+            if checkout.equipment_id == item.id
+            and checkout.status in ["checked_out", "returned"]
+        )
+
+        if count > 0:
+            equipment_usage.append((item.name, count))
+
+    equipment_usage.sort(
+        key=lambda item: item[1],
+        reverse=True
+    )
+
+    equipment_usage = equipment_usage[:5]
+
+    max_equipment_usage = max(
+        (count for name, count in equipment_usage),
+        default=1
+    )
+
+    # SESSION PERFORMANCE
+
+    sessions = GymSession.query.order_by(
+        GymSession.starts_at.desc()
+    ).all()
+
+    session_data = []
+
+    day_names = [
+        "Mon", "Tue", "Wed", "Thu",
+        "Fri", "Sat", "Sun"
+    ]
+
+    daily_registrations = [0] * 7
+    daily_sessions = [0] * 7
+
+    for session in sessions:
+
+        registered = Registration.query.filter_by(
+            session_id=session.id,
+            status="registered"
+        ).count()
+
+        percentage = (
+            min(round(registered / session.capacity * 100), 100)
+            if session.capacity > 0 else 0
+        )
+
+        day_index = session.starts_at.weekday()
+
+        daily_registrations[day_index] += registered
+        daily_sessions[day_index] += 1
+
+        session_data.append({
+            "name": session.title,
+            "registered": registered,
+            "capacity": session.capacity,
+            "percentage": percentage
+        })
+
+    attendance = list(
+        zip(day_names, daily_registrations)
+    )
+
+    chart_max = max(
+        4,
+        ((max(daily_registrations) + 3) // 4) * 4
+    )
+
+    max_daily_sessions = max(
+        max(daily_sessions), 1
+    )
+
+    busiest_day = (
+        day_names[daily_registrations.index(
+            max(daily_registrations)
+        )]
+        if sum(daily_registrations) > 0 else None
+    )
+
+    return render_template(
+        "reports.html",
+
+        total_customers=total_customers,
+        active_customers=active_customers,
+        participation_rate=participation_rate,
+
+        total_sessions=total_sessions,
+        total_registrations=total_registrations,
+        cancelled_registrations=cancelled_registrations,
+
+        total_teams=total_teams,
+        total_leagues=total_leagues,
+
+        total_equipment=total_equipment,
+        available_equipment=available_equipment,
+        damaged_equipment=damaged_equipment,
+
+        total_checkouts=total_checkouts,
+        returned_items=returned_items,
+        outstanding_items=outstanding_items,
+        issued_items=issued_items,
+        pending_requests=pending_requests,
+        return_rate=return_rate,
+
+        equipment_usage=equipment_usage,
+        max_equipment_usage=max_equipment_usage,
+
+        sessions=session_data,
+        attendance=attendance,
+        chart_max=chart_max,
+        daily_sessions=daily_sessions,
+        max_daily_sessions=max_daily_sessions,
+        busiest_day=busiest_day
+    )
+
+
+# ==========================================
+# CUSTOMER PORTAL
+# ==========================================
+
+@app.route("/customer/sessions/<int:session_id>/register",
+           methods=["POST"])
+@login_required
+def customer_register_session(session_id):
+
+    if current_user.role != "customer":
+        abort(403)
+
+    session = GymSession.query.get_or_404(session_id)
+
+    if session.starts_at <= datetime.now():
+        flash("This session has already started.")
+        return redirect(url_for("dashboard"))
+
+    existing = Registration.query.filter_by(
+        user_id=current_user.id,
+        session_id=session_id
+    ).first()
+
+    if existing and existing.status == "registered":
+        flash("You are already registered.")
+        return redirect(url_for("dashboard"))
+
+    registered = Registration.query.filter_by(
+        session_id=session_id,
+        status="registered"
+    ).count()
+
+    if registered >= session.capacity:
+        flash("This session is full.")
+        return redirect(url_for("dashboard"))
+
+    if existing:
+        existing.status = "registered"
+
+    else:
+        registration = Registration(
+            user_id=current_user.id,
+            session_id=session_id,
+            status="registered"
+        )
+
+        db.session.add(registration)
+
+    db.session.commit()
+
+    flash("You're in! See you on the court.")
+
+    return redirect(url_for("dashboard"))
+
+# ==========================================
+# CUSTOMER PORTAL ROUTES
+# ==========================================
+
+def require_customer():
+    if current_user.role != "customer":
+        abort(403)
+
+
+# CUSTOMER GYM SESSIONS
+
+@app.route("/customer/sessions")
+@login_required
+def customer_sessions():
+    require_customer()
+
+    sessions = GymSession.query.filter(
+        GymSession.starts_at >= datetime.now()
+    ).order_by(GymSession.starts_at).all()
+
+    records = []
+
+    for session in sessions:
+        registered = Registration.query.filter_by(
+            session_id=session.id,
+            status="registered"
+        ).count()
+
+        joined = Registration.query.filter_by(
+            session_id=session.id,
+            user_id=current_user.id,
+            status="registered"
+        ).first() is not None
+
+        records.append({
+            "id": session.id,
+            "title": session.title,
+            "starts_at": session.starts_at,
+            "capacity": session.capacity,
+            "registered": registered,
+            "available": max(session.capacity - registered, 0),
+            "already_registered": joined
+        })
+
+    return render_template(
+        "customer_sessions.html",
+        sessions=records
+    )
+
+
+# MY REGISTRATIONS
+
+@app.route("/customer/registrations")
+@login_required
+def customer_registrations():
+    require_customer()
+
+    records = db.session.query(
+        Registration, GymSession
+    ).join(
+        GymSession,
+        Registration.session_id == GymSession.id
+    ).filter(
+        Registration.user_id == current_user.id
+    ).order_by(
+        GymSession.starts_at.desc()
+    ).all()
+
+    return render_template(
+        "customer_registrations.html",
+        records=records,
+        now=datetime.now()
+    )
+
+
+# CANCEL REGISTRATION
+
+@app.route(
+    "/customer/registrations/<int:registration_id>/cancel",
+    methods=["POST"]
+)
+@login_required
+def customer_cancel_registration(registration_id):
+    require_customer()
+
+    registration = Registration.query.filter_by(
+        id=registration_id,
+        user_id=current_user.id
+    ).first_or_404()
+
+    session = db.session.get(
+        GymSession, registration.session_id
+    )
+
+    if (
+        registration.status != "registered"
+        or not session
+        or session.starts_at <= datetime.now()
+    ):
+        flash("This registration cannot be cancelled.")
+    else:
+        registration.status = "cancelled"
+        db.session.commit()
+        flash("Registration cancelled.")
+
+    return redirect(url_for("customer_registrations"))
+
+
+# CUSTOMER TEAMS
+
+@app.route("/customer/teams")
+@login_required
+def customer_teams():
+    require_customer()
+
+    teams = Team.query.order_by(Team.name).all()
+    records = []
+
+    for team in teams:
+
+        member_ids = {
+            member.user_id
+            for member in TeamMembership.query.filter_by(
+                team_id=team.id
+            ).all()
+        }
+
+        member_ids.add(team.captain_id)
+
+        join_request = TeamRequest.query.filter_by(
+            team_id=team.id,
+            user_id=current_user.id
+        ).first()
+
+        records.append({
+            "id": team.id,
+            "name": team.name,
+            "description": team.description,
+            "recruiting": team.recruiting,
+            "max_players": team.max_players,
+            "member_count": len(member_ids),
+            "is_member": current_user.id in member_ids,
+            "is_captain": team.captain_id == current_user.id,
+            "request_status": (
+                join_request.status if join_request else None
+            )
+        })
+
+    return render_template(
+        "customer_teams.html",
+        teams=records
+    )
+
+
+# CREATE CUSTOMER TEAM
+
+@app.route("/customer/teams/create", methods=["POST"])
+@login_required
+def customer_create_team():
+    require_customer()
+
+    name = request.form.get("name", "").strip()
+    description = request.form.get("description", "").strip()
+    max_players = request.form.get("max_players", type=int)
+
+    if (
+        not name
+        or len(name) > 100
+        or len(description) > 255
+        or not max_players
+        or max_players < 1
+    ):
+        flash("Please enter valid team details.")
+        return redirect(url_for("customer_teams"))
+
+    if Team.query.filter_by(name=name).first():
+        flash("This team name is already taken.")
+        return redirect(url_for("customer_teams"))
+
+    team = Team(
+        name=name,
+        description=description,
+        captain_id=current_user.id,
+        max_players=max_players,
+        recruiting=True
+    )
+
+    db.session.add(team)
+    db.session.flush()
+
+    db.session.add(TeamMembership(
+        team_id=team.id,
+        user_id=current_user.id
+    ))
+
+    db.session.commit()
+
+    flash("Your team has been created.")
+
+    return redirect(url_for("customer_teams"))
+
+
+# REQUEST TO JOIN TEAM
+
+@app.route(
+    "/customer/teams/<int:team_id>/join",
+    methods=["POST"]
+)
+@login_required
+def customer_join_team(team_id):
+    require_customer()
+
+    team = Team.query.get_or_404(team_id)
+
+    member_ids = {
+        member.user_id
+        for member in TeamMembership.query.filter_by(
+            team_id=team.id
+        ).all()
+    }
+
+    member_ids.add(team.captain_id)
+
+    if current_user.id in member_ids:
+        flash("You are already on this team.")
+
+    elif not team.recruiting:
+        flash("This team is not recruiting.")
+
+    elif len(member_ids) >= team.max_players:
+        flash("This team is full.")
+
+    else:
+
+        existing = TeamRequest.query.filter_by(
+            team_id=team.id,
+            user_id=current_user.id
+        ).first()
+
+        if existing and existing.status == "pending":
+            flash("Your request is already pending.")
+
+        else:
+            if existing:
+                existing.status = "pending"
+            else:
+                db.session.add(TeamRequest(
+                    team_id=team.id,
+                    user_id=current_user.id,
+                    status="pending"
+                ))
+
+            db.session.commit()
+            flash("Join request submitted.")
+
+    return redirect(url_for("customer_teams"))
+
+
+# CUSTOMER LEAGUES
+
+@app.route("/customer/leagues")
+@login_required
+def customer_leagues():
+    require_customer()
+
+    leagues = League.query.order_by(
+        League.id.desc()
+    ).all()
+
+    records = []
+
+    for league in leagues:
+
+        teams = Team.query.join(
+            LeagueTeam,
+            LeagueTeam.team_id == Team.id
+        ).filter(
+            LeagueTeam.league_id == league.id
+        ).order_by(Team.name).all()
+
+        records.append({
+            "id": league.id,
+            "name": league.name,
+            "season": league.season,
+            "teams": teams,
+            "team_count": len(teams)
+        })
+
+    return render_template(
+        "customer_leagues.html",
+        leagues=records
+    )
+
+
+# CUSTOMER EQUIPMENT
+
+@app.route("/customer/equipment")
+@login_required
+def customer_equipment():
+    require_customer()
+
+    equipment = Equipment.query.order_by(
+        Equipment.name
+    ).all()
+
+    return render_template(
+        "customer_equipment.html",
+        equipment=equipment
+    )
+
+
+# REQUEST EQUIPMENT
+
+@app.route(
+    "/customer/equipment/<int:equipment_id>/request",
+    methods=["POST"]
+)
+@login_required
+def customer_request_equipment(equipment_id):
+    require_customer()
+
+    item = Equipment.query.get_or_404(equipment_id)
+    quantity = request.form.get("quantity", type=int)
+
+    if (
+        not quantity
+        or quantity < 1
+        or quantity > item.available_quantity
+    ):
+        flash("Please select a valid quantity.")
+        return redirect(url_for("customer_equipment"))
+
+    existing = EquipmentCheckout.query.filter_by(
+        equipment_id=item.id,
+        user_id=current_user.id,
+        status="requested"
+    ).first()
+
+    if existing:
+        flash("You already have a pending request for this item.")
+        return redirect(url_for("customer_equipment"))
+
+    checkout = EquipmentCheckout(
+        equipment_id=item.id,
+        user_id=current_user.id,
+        quantity=quantity,
+        status="requested"
+    )
+
+    db.session.add(checkout)
+    db.session.commit()
+
+    flash("Equipment request submitted.")
+
+    return redirect(url_for("customer_checkouts"))
+
+
+# MY CHECKOUTS
+
+@app.route("/customer/checkouts")
+@login_required
+def customer_checkouts():
+    require_customer()
+
+    records = db.session.query(
+        EquipmentCheckout, Equipment
+    ).join(
+        Equipment,
+        EquipmentCheckout.equipment_id == Equipment.id
+    ).filter(
+        EquipmentCheckout.user_id == current_user.id
+    ).order_by(
+        EquipmentCheckout.id.desc()
+    ).all()
+
+    return render_template(
+        "customer_checkouts.html",
+        records=records
+    )
+
+
+# CANCEL EQUIPMENT REQUEST
+
+@app.route(
+    "/customer/checkouts/<int:checkout_id>/cancel",
+    methods=["POST"]
+)
+@login_required
+def customer_cancel_checkout(checkout_id):
+    require_customer()
+
+    updated = EquipmentCheckout.query.filter_by(
+        id=checkout_id,
+        user_id=current_user.id,
+        status="requested"
+    ).update({
+        EquipmentCheckout.status: "cancelled"
+    }, synchronize_session=False)
+
+    if updated == 1:
+        db.session.commit()
+        flash("Equipment request cancelled.")
+    else:
+        db.session.rollback()
+        flash("Only pending requests can be cancelled.")
+
+    return redirect(url_for("customer_checkouts"))
 
 if __name__ == "__main__":
     app.run(debug=True)

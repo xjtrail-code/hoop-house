@@ -1,0 +1,76 @@
+<header class="customer-header">
+
+    <div class="customer-header-inner">
+
+        <a href="{{ url_for('dashboard') }}"
+           class="customer-brand">
+
+            <div class="customer-brand-icon">🏀</div>
+
+            <div>
+                <h2>HOOP<span>HOUSE.</span></h2>
+                <p>Player Portal</p>
+            </div>
+
+        </a>
+
+        <div class="customer-profile">
+
+            <div class="customer-profile-info">
+                <strong>{{ current_user.name }}</strong>
+                <span>Player</span>
+            </div>
+
+            <div class="customer-avatar">
+                {{ current_user.name[0] | upper }}
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('logout') }}">
+
+                <button type="submit"
+                        class="customer-logout-btn">
+
+                    <i data-lucide="log-out"></i>
+                    Sign Out
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</header>
+
+<nav class="customer-navigation">
+
+    <div class="customer-nav-inner">
+
+        {% set links = [
+            ('dashboard', 'house', 'Home'),
+            ('customer_sessions', 'calendar-days', 'Sessions'),
+            ('customer_registrations', 'clipboard-list', 'Registrations'),
+            ('customer_teams', 'users', 'Teams'),
+            ('customer_leagues', 'trophy', 'Leagues'),
+            ('customer_equipment', 'package', 'Equipment'),
+            ('customer_checkouts', 'arrow-left-right', 'Checkouts')
+        ] %}
+
+        {% for endpoint, icon, label in links %}
+
+            <a href="{{ url_for(endpoint) }}"
+               class="{{ 'active' if request.endpoint == endpoint else '' }}">
+
+                <i data-lucide="{{ icon }}"></i>
+
+                {{ label }}
+
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+</nav>
