@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory | Hoop House</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                Staff Portal / <strong>Inventory</strong>
+            </div>
+
+            <div class="user-profile">
+
+                <div class="avatar">
+                    {{ current_user.name[0] | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <p>Staff Member</p>
+                </div>
+
+            </div>
+
+        </header>
+
+        <div class="dashboard-content inventory-page">
+
+            {% for message in get_flashed_messages() %}
+                <div class="flash-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+
+            <!-- PAGE HEADING -->
+
+            <div class="inv-heading">
+
+                <div>
+                    <span class="inv-kicker">
+                        FACILITY MANAGEMENT
+                    </span>
+
+                    <h1>Equipment Inventory</h1>
+
+                    <p>
+                        Manage equipment and monitor stock levels.
+                    </p>
+                </div>
+
+                <button class="inv-primary"
+                        type="button"
+                        onclick="openInventoryModal('createEquipment')">
+
+                    <i data-lucide="plus"></i>
+                    Add Equipment
+
+                </button>
+
+            </div>
+
+            <!-- INVENTORY SUMMARY -->
+
+            <section class="inv-summary">
+
+                <small>INVENTORY AT A GLANCE</small>
+
+                <div class="inv-stats">
+
+                    <div class="inv-stat">
+                        <strong>{{ total_items }}</strong>
+                        <span>Total Equipment</span>
+                    </div>
+
+                    <div class="inv-stat">
+                        <strong class="inv-green">
+                            {{ available_items }}
+                        </strong>
+                        <span>Available</span>
+                    </div>
+
+                    <div class="inv-stat">
+                        <strong class="inv-orange">
+                            {{ checked_out_items }}
+                        </strong>
+                        <span>Checked Out</span>
+                    </div>
+
+                    <div class="inv-stat">
+                        <strong class="inv-red">
+                            {{ damaged_items }}
+                        </strong>
+                        <span>Damaged</span>
+                    </div>
+
+                </div>
+
+                <!-- STOCK DISTRIBUTION BAR -->
+
+                <div class="inv-bar"
+                     role="img"
+                     aria-label="Equipment stock distribution"
+                     data-total="{{ total_items }}">
+
+                    <div class="inv-bar-available"
+                         data-quantity="{{ available_items }}">
+                    </div>
+
+                    <div class="inv-bar-out"
+                         data-quantity="{{ checked_out_items }}">
+                    </div>
+
+                    <div class="inv-bar-damaged"
+                         data-quantity="{{ damaged_items }}">
+                    </div>
+
+                </div>
+
+                <div class="inv-legend">
+
+                    <span>
+                        <i class="inv-dot inv-bar-available"></i>
+                        Available
+                    </span>
+
+                    <span>
+                        <i class="inv-dot inv-bar-out"></i>
+                        Checked Out
+                    </span>
+
+                    <span>
+                        <i class="inv-dot inv-bar-damaged"></i>
+                        Damaged
+                    </span>
+
+                </div>
+
+            </section>
+
+            <!-- EQUIPMENT DIRECTORY -->
+
+            <section class="inv-panel">
+
+                <div class="inv-toolbar">
+
+                    <div>
+                        <h2>Equipment Directory</h2>
+                        <p>Track and manage facility equipment.</p>
+                    </div>
+
+                    <div class="inv-filters">
+
+                        <label class="inv-search">
+
+                            <i data-lucide="search"></i>
+
+                            <input id="inventorySearch"
+                                   type="search"
+                                   placeholder="Search equipment..."
+                                   aria-label="Search equipment">
+
+                        </label>
+
+                        <select id="inventoryFilter"
+                                aria-label="Filter stock status">
+
+                            <option value="all">All statuses</option>
+                            <option value="good">In stock</option>
+                            <option value="low">Low stock</option>
+                            <option value="out">Unavailable</option>
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                {% if equipment %}
+
+                <div class="inv-scroll">
+
+                    <table class="inv-table">
+
+                        <thead>
+                            <tr>
+                                <th>EQUIPMENT</th>
+                                <th>TOTAL</th>
+                                <th>AVAILABLE</th>
+                                <th>OUT</th>
+                                <th>DAMAGED</th>
+                                <th>STATUS</th>
+                                <th>ACTIONS</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for item in equipment %}
+
+                            {% set out = item.total_quantity
+                                - item.available_quantity
+                                - item.damaged_quantity %}
+
+                            {% set status = 'out'
+                                if item.available_quantity <= 0
+                                else ('low'
+                                if item.available_quantity <= item.total_quantity * 0.25
+                                else 'good') %}
+
+                            <tr class="inv-row"
+                                data-name="{{ item.name | lower }}"
+                                data-status="{{ status }}">
+
+                                <td>
+
+                                    <div class="inv-name">
+
+                                        <span class="inv-item-icon">
+
+                                            <i data-lucide="{{ 'circle-dot' if 'ball' in item.name | lower else 'package' }}"></i>
+
+                                        </span>
+
+                                        {{ item.name }}
+
+                                    </div>
+
+                                </td>
+
+                                <td>{{ item.total_quantity }}</td>
+
+                                <td class="inv-available">
+                                    {{ item.available_quantity }}
+                                </td>
+
+                                <td>{{ out }}</td>
+
+                                <td>{{ item.damaged_quantity }}</td>
+
+                                <td>
+
+                                    <span class="inv-status {{ status }}">
+
+                                        {{ 'Unavailable'
+                                           if status == 'out'
+                                           else ('Low stock'
+                                           if status == 'low'
+                                           else 'In stock') }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    <div class="inv-actions">
+
+                                        <!-- EDIT EQUIPMENT -->
+
+                                        <button type="button"
+                                                class="inv-icon-button"
+                                                title="Edit equipment"
+                                                aria-label="Edit {{ item.name }}"
+                                                onclick="openInventoryModal('editEquipment{{ item.id }}')">
+
+                                            <i data-lucide="pencil"></i>
+
+                                        </button>
+
+                                        <!-- DELETE EQUIPMENT -->
+
+                                        <form action="{{ url_for('delete_equipment', equipment_id=item.id) }}"
+                                              method="POST"
+                                              onsubmit="return confirm('Delete this equipment?');">
+
+                                            <button type="submit"
+                                                    class="inv-icon-button inv-delete"
+                                                    title="Delete equipment"
+                                                    aria-label="Delete {{ item.name }}">
+
+                                                <i data-lucide="trash-2"></i>
+
+                                            </button>
+
+                                        </form>
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                <!-- NO SEARCH RESULTS -->
+
+                <div id="inventoryNoResults"
+                     class="inv-empty"
+                     hidden>
+
+                    <i data-lucide="search"></i>
+
+                    <h3>No matching equipment</h3>
+
+                    <p>Try another search or stock filter.</p>
+
+                </div>
+
+                {% else %}
+
+                <!-- EMPTY INVENTORY -->
+
+                <div class="inv-empty">
+
+                    <i data-lucide="package-open"></i>
+
+                    <h3>Your inventory is empty</h3>
+
+                    <p>
+                        Add your first piece of equipment
+                        to get started.
+                    </p>
+
+                    <button class="inv-primary"
+                            type="button"
+                            onclick="openInventoryModal('createEquipment')">
+
+                        <i data-lucide="plus"></i>
+                        Add Equipment
+
+                    </button>
+
+                </div>
+
+                {% endif %}
+
+                <div class="inv-count"
+                     id="inventoryCount">
+
+                    Showing {{ equipment | length }}
+                    of {{ equipment | length }} equipment types
+
+                </div>
+
+            </section>
+
+            <footer class="footer">
+                &copy; 2026 Hoop House.
+                Facility Management System.
+            </footer>
+
+        </div>
+
+    </main>
+
+    <!-- CREATE EQUIPMENT MODAL -->
+
+    <dialog class="inv-modal"
+            id="createEquipment">
+
+        <div class="inv-modal-head">
+
+            <h2>Add Equipment</h2>
+
+            <button type="button"
+                    class="inv-icon-button"
+                    aria-label="Close"
+                    onclick="this.closest('dialog').close()">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <p>Enter your equipment details.</p>
+
+        <form action="{{ url_for('create_equipment') }}"
+              method="POST"
+              class="inv-form"
+              data-out="0">
+
+            <label for="equipmentName">
+                Equipment Name
+            </label>
+
+            <input id="equipmentName"
+                   name="name"
+                   required
+                   placeholder="e.g. Basketballs">
+
+            <label for="equipmentQuantity">
+                Total Quantity
+            </label>
+
+            <input id="equipmentQuantity"
+                   name="total_quantity"
+                   type="number"
+                   min="1"
+                   step="1"
+                   value="1"
+                   required>
+
+            <label for="equipmentDamaged">
+                Damaged Quantity
+            </label>
+
+            <input id="equipmentDamaged"
+                   name="damaged_quantity"
+                   type="number"
+                   min="0"
+                   step="1"
+                   value="0"
+                   required>
+
+            <div class="inv-note">
+                Available stock is calculated automatically.
+            </div>
+
+            <div class="inv-error" role="alert"></div>
+
+            <div class="inv-modal-footer">
+
+                <button type="button"
+                        class="inv-secondary"
+                        onclick="this.closest('dialog').close()">
+
+                    Cancel
+
+                </button>
+
+                <button class="inv-primary"
+                        type="submit">
+
+                    Save Equipment
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- EDIT EQUIPMENT MODALS -->
+
+    {% for item in equipment %}
+
+    {% set out = item.total_quantity
+        - item.available_quantity
+        - item.damaged_quantity %}
+
+    <dialog class="inv-modal"
+            id="editEquipment{{ item.id }}">
+
+        <div class="inv-modal-head">
+
+            <h2>Edit Equipment</h2>
+
+            <button type="button"
+                    class="inv-icon-button"
+                    aria-label="Close"
+                    onclick="this.closest('dialog').close()">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <p>Update equipment details and stock quantities.</p>
+
+        <form action="{{ url_for('edit_equipment', equipment_id=item.id) }}"
+              method="POST"
+              class="inv-form"
+              data-out="{{ out }}">
+
+            <label for="name{{ item.id }}">
+                Equipment Name
+            </label>
+
+            <input id="name{{ item.id }}"
+                   name="name"
+                   value="{{ item.name }}"
+                   required>
+
+            <label for="quantity{{ item.id }}">
+                Total Quantity
+            </label>
+
+            <input id="quantity{{ item.id }}"
+                   name="total_quantity"
+                   type="number"
+                   min="1"
+                   step="1"
+                   value="{{ item.total_quantity }}"
+                   required>
+
+            <label for="damaged{{ item.id }}">
+                Damaged Quantity
+            </label>
+
+            <input id="damaged{{ item.id }}"
+                   name="damaged_quantity"
+                   type="number"
+                   min="0"
+                   step="1"
+                   value="{{ item.damaged_quantity }}"
+                   required>
+
+            <div class="inv-note">
+
+                Currently checked out: {{ out }}.
+
+                Total stock must cover checked-out
+                and damaged equipment.
+
+            </div>
+
+            <div class="inv-error" role="alert"></div>
+
+            <div class="inv-modal-footer">
+
+                <button type="button"
+                        class="inv-secondary"
+                        onclick="this.closest('dialog').close()">
+
+                    Cancel
+
+                </button>
+
+                <button class="inv-primary"
+                        type="submit">
+
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    {% endfor %}
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        function openInventoryModal(id) {
+            document.getElementById(id).showModal();
+        }
+
+        // STOCK DISTRIBUTION BAR
+
+        const stockBar = document.querySelector('.inv-bar');
+        const totalStock = Number(stockBar.dataset.total);
+
+        stockBar.querySelectorAll('[data-quantity]').forEach(segment => {
+
+            const quantity = Number(segment.dataset.quantity);
+
+            segment.style.width = totalStock > 0
+                ? `${quantity / totalStock * 100}%`
+                : '0%';
+
+        });
+
+        // SEARCH AND FILTER
+
+        const search = document.getElementById('inventorySearch');
+        const filter = document.getElementById('inventoryFilter');
+
+        function filterInventory() {
+
+            const rows = document.querySelectorAll('.inv-row');
+
+            let visible = 0;
+
+            rows.forEach(row => {
+
+                const matchesSearch = row.dataset.name.includes(
+                    search.value.trim().toLowerCase()
+                );
+
+                const matchesStatus =
+                    filter.value === 'all' ||
+                    row.dataset.status === filter.value;
+
+                const match = matchesSearch && matchesStatus;
+
+                row.hidden = !match;
+
+                if (match) {
+                    visible++;
+                }
+
+            });
+
+            document.getElementById('inventoryCount').textContent =
+                `Showing ${visible} of ${rows.length} equipment types`;
+
+            const empty = document.getElementById('inventoryNoResults');
+
+            if (empty) {
+                empty.hidden = visible !== 0;
+            }
+
+        }
+
+        search.addEventListener('input', filterInventory);
+        filter.addEventListener('change', filterInventory);
+
+        // VALIDATE EQUIPMENT QUANTITIES
+
+        document.querySelectorAll('.inv-form').forEach(form => {
+
+            form.addEventListener('submit', event => {
+
+                const total = Number(
+                    form.elements.total_quantity.value
+                );
+
+                const damaged = Number(
+                    form.elements.damaged_quantity.value
+                );
+
+                const out = Number(form.dataset.out);
+
+                const error = form.querySelector('.inv-error');
+
+                error.textContent = '';
+
+                if (total < damaged + out) {
+
+                    event.preventDefault();
+
+                    error.textContent =
+                        'Total quantity must cover damaged and checked-out equipment.';
+
+                }
+
+            });
+
+        });
+
+        // UNFINISHED SIDEBAR FEATURES
+
+        document.querySelectorAll('.pending-link').forEach(link => {
+
+            link.addEventListener('click', event => {
+
+                event.preventDefault();
+
+                alert('This feature is coming soon.');
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

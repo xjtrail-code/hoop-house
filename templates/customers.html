@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customers | Hoop House</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Barlow+Condensed:ital,wght@1,700;1,800&display=swap"
+          rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>Staff Portal</span>
+                <i data-lucide="chevron-right"></i>
+                <strong>Customers</strong>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar">
+                    {{ current_user.name[0] | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <p>Staff</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content customers-page">
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <!-- PAGE HEADING -->
+
+            <section class="cu-page-heading">
+                <div>
+                    <span class="cu-eyebrow">
+                        COMMUNITY MANAGEMENT
+                    </span>
+
+                    <h1>Player Directory.</h1>
+
+                    <p>
+                        Know your players. Build your community.
+                    </p>
+                </div>
+
+                <div class="cu-directory-label">
+                    <i data-lucide="contact-round"></i>
+                    Customer Management
+                </div>
+            </section>
+
+            <!-- HERO BANNER -->
+
+            <section class="cu-hero">
+
+                <div class="cu-hero-main">
+
+                    <div class="cu-hero-content">
+
+                        <span class="cu-hero-label">
+                            THE HOOP HOUSE COMMUNITY
+                        </span>
+
+                        <h2>More than<br>a game.</h2>
+
+                        <p>
+                            Manage customer profiles, track participation
+                            and stay connected with your community.
+                        </p>
+
+                        <button type="button"
+                                class="cu-hero-button"
+                                onclick="document.getElementById('customerDirectory').scrollIntoView({behavior:'smooth'})">
+
+                            Explore Directory
+                            <i data-lucide="arrow-down-right"></i>
+
+                        </button>
+
+                    </div>
+
+                    <!-- CUSTOMER CARD ARTWORK -->
+
+                    <div class="cu-hero-art">
+
+                        <svg viewBox="0 0 260 210"
+                             xmlns="http://www.w3.org/2000/svg"
+                             aria-hidden="true">
+
+                            <defs>
+                                <linearGradient id="customerCardGradient"
+                                                x1="0" y1="0"
+                                                x2="1" y2="1">
+
+                                    <stop offset="0"
+                                          stop-color="#51555e"/>
+
+                                    <stop offset="1"
+                                          stop-color="#292d34"/>
+
+                                </linearGradient>
+                            </defs>
+
+                            <!-- BACKGROUND COURT -->
+
+                            <g stroke="#ffffff"
+                               opacity=".09"
+                               fill="none">
+
+                                <circle cx="130" cy="105" r="92"/>
+                                <circle cx="130" cy="105" r="65"/>
+
+                                <path d="M0 105H260
+                                         M130 0V210"/>
+
+                                <rect x="18" y="18"
+                                      width="224" height="174"
+                                      rx="3"/>
+
+                            </g>
+
+                            <circle cx="130"
+                                    cy="105"
+                                    r="98"
+                                    fill="none"
+                                    stroke="#f97316"
+                                    stroke-dasharray="3 8"
+                                    opacity=".25"/>
+
+                            <!-- BACK CARD -->
+
+                            <g transform="translate(20 55) rotate(-13 70 48)">
+
+                                <rect width="140"
+                                      height="96"
+                                      rx="9"
+                                      fill="#30343c"
+                                      stroke="#5a606a"/>
+
+                                <circle cx="35"
+                                        cy="36"
+                                        r="16"
+                                        fill="#555b66"/>
+
+                                <path d="M13 73Q35 43 57 73"
+                                      fill="#555b66"/>
+
+                                <path d="M70 31H120
+                                         M70 46H110
+                                         M70 61H100"
+                                      stroke="#777d88"
+                                      stroke-width="4"
+                                      stroke-linecap="round"/>
+
+                            </g>
+
+                            <!-- FRONT CARD -->
+
+                            <g transform="translate(91 45) rotate(9 70 55)">
+
+                                <rect width="145"
+                                      height="112"
+                                      rx="10"
+                                      fill="url(#customerCardGradient)"
+                                      stroke="#777c85"/>
+
+                                <path d="M10 0H135Q145 0 145 10V12H0V10Q0 0 10 0"
+                                      fill="#f97316"/>
+
+                                <circle cx="38"
+                                        cy="45"
+                                        r="16"
+                                        fill="#fb923c"/>
+
+                                <path d="M16 84Q38 50 60 84"
+                                      fill="#fb923c"/>
+
+                                <path d="M76 36H128
+                                         M76 51H117
+                                         M76 66H125"
+                                      stroke="#aeb4bf"
+                                      stroke-width="4"
+                                      stroke-linecap="round"/>
+
+                                <path d="M17 99H128"
+                                      stroke="#777c85"
+                                      stroke-dasharray="2 4"/>
+
+                            </g>
+
+                            <!-- VERIFICATION ICON -->
+
+                            <circle cx="224"
+                                    cy="162"
+                                    r="21"
+                                    fill="#191b20"/>
+
+                            <circle cx="224"
+                                    cy="162"
+                                    r="17"
+                                    fill="#f97316"/>
+
+                            <path d="M216 162L222 168L233 155"
+                                  stroke="#ffffff"
+                                  stroke-width="3"
+                                  fill="none"
+                                  stroke-linecap="round"
+                                  stroke-linejoin="round"/>
+
+                        </svg>
+
+                    </div>
+
+                </div>
+
+                <!-- HERO STATISTICS -->
+
+                <div class="cu-hero-stats">
+
+                    <div class="cu-stat cu-stat-customers">
+
+                        <div class="cu-stat-value">
+                            <i data-lucide="users"></i>
+                            <strong>{{ total_customers }}</strong>
+                        </div>
+
+                        <span>Total customers</span>
+                        <div class="cu-stat-line"></div>
+
+                    </div>
+
+                    <div class="cu-stat cu-stat-registered">
+
+                        <div class="cu-stat-value">
+                            <i data-lucide="calendar-check"></i>
+                            <strong>{{ registered_players }}</strong>
+                        </div>
+
+                        <span>Registered players</span>
+                        <div class="cu-stat-line"></div>
+
+                    </div>
+
+                    <div class="cu-stat cu-stat-teams">
+
+                        <div class="cu-stat-value">
+                            <i data-lucide="shield"></i>
+                            <strong>{{ team_players }}</strong>
+                        </div>
+
+                        <span>Team members</span>
+                        <div class="cu-stat-line"></div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- CUSTOMER WORKSPACE -->
+
+            <section class="cu-workspace"
+                     id="customerDirectory">
+
+                <!-- CUSTOMER DIRECTORY -->
+
+                <div class="cu-panel cu-directory">
+
+                    <div class="cu-panel-heading">
+
+                        <div>
+                            <h3>Customer directory</h3>
+
+                            <p>
+                                Select a player to view their profile
+                            </p>
+                        </div>
+
+                        <span class="cu-count">
+                            {{ total_customers }}
+                        </span>
+
+                    </div>
+
+                    <!-- SEARCH -->
+
+                    <div class="cu-search">
+
+                        <i data-lucide="search"></i>
+
+                        <input type="search"
+                               id="customerSearch"
+                               placeholder="Search customers..."
+                               aria-label="Search customers">
+
+                    </div>
+
+                    <!-- CUSTOMER FILTER -->
+
+                    <div class="cu-filter">
+
+                        <label for="customerFilter">
+                            Show
+                        </label>
+
+                        <select id="customerFilter">
+
+                            <option value="all">
+                                All customers
+                            </option>
+
+                            <option value="registered">
+                                Registered players
+                            </option>
+
+                            <option value="team">
+                                Team members
+                            </option>
+
+                            <option value="borrower">
+                                Active borrowers
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <!-- CUSTOMER LIST -->
+
+                    <div class="cu-customer-list">
+
+                        {% for customer in customers %}
+
+                            <button type="button"
+                                    class="cu-customer-row {% if loop.first %}active{% endif %}"
+                                    data-id="{{ customer.id }}"
+                                    data-search="{{ customer.name | lower }} {{ customer.email | lower }}"
+                                    data-registered="{{ customer.active_registrations }}"
+                                    data-team="{{ customer.team_count }}"
+                                    data-borrower="{{ customer.active_loans }}"
+                                    aria-pressed="{{ 'true' if loop.first else 'false' }}"
+                                    onclick="selectCustomer('{{ customer.id }}')">
+
+                                <div class="cu-customer-avatar cu-avatar-{{ loop.index0 % 5 }}">
+
+                                    {{ customer.initials }}
+
+                                </div>
+
+                                <div class="cu-customer-info">
+
+                                    <strong>
+                                        {{ customer.name }}
+                                    </strong>
+
+                                    <span>
+                                        {{ customer.email }}
+                                    </span>
+
+                                </div>
+
+                                <i data-lucide="chevron-right"
+                                   class="cu-customer-arrow"></i>
+
+                            </button>
+
+                        {% else %}
+
+                            <div class="cu-empty-state">
+
+                                <div class="cu-empty-icon">
+                                    <i data-lucide="users"></i>
+                                </div>
+
+                                <h4>No customers yet.</h4>
+
+                                <p>
+                                    Customer accounts will appear
+                                    here after registration.
+                                </p>
+
+                            </div>
+
+                        {% endfor %}
+
+                        <div class="cu-empty-state"
+                             id="customerNoResults"
+                             hidden>
+
+                            <div class="cu-empty-icon">
+                                <i data-lucide="search-x"></i>
+                            </div>
+
+                            <h4>No matching customers.</h4>
+
+                            <p>
+                                Try a different search or filter.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="cu-directory-footer">
+
+                        <span id="customerResultCount">
+
+                            Showing {{ total_customers }}
+                            of {{ total_customers }} customers
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <!-- CUSTOMER PROFILE -->
+
+                <div class="cu-panel cu-profile-panel">
+
+                    {% for customer in customers %}
+
+                        <article class="cu-profile"
+                                 id="customerProfile{{ customer.id }}"
+                                 {% if not loop.first %}hidden{% endif %}>
+
+                            <!-- PROFILE HEADER -->
+
+                            <div class="cu-profile-header">
+
+                                <div class="cu-profile-top">
+
+                                    <span>PLAYER PROFILE</span>
+
+                                    <button type="button"
+                                            class="cu-edit-button"
+                                            onclick="openCustomerModal('editCustomer{{ customer.id }}')">
+
+                                        <i data-lucide="pencil"></i>
+                                        Edit Profile
+
+                                    </button>
+
+                                </div>
+
+                                <div class="cu-profile-identity">
+
+                                    <div class="cu-profile-avatar">
+
+                                        {{ customer.initials }}
+
+                                    </div>
+
+                                    <div class="cu-profile-name">
+
+                                        <h2>{{ customer.name }}</h2>
+
+                                        <p>{{ customer.email }}</p>
+
+                                        <span>
+
+                                            CUSTOMER ACCOUNT
+                                            · #{{ '%04d' | format(customer.id) }}
+
+                                        </span>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <!-- PROFILE BODY -->
+
+                            <div class="cu-profile-body">
+
+                                <h3>Participation overview</h3>
+
+                                <!-- REGISTRATIONS -->
+
+                                <div class="cu-profile-stat">
+
+                                    <div class="cu-profile-stat-icon cu-icon-orange">
+                                        <i data-lucide="calendar-days"></i>
+                                    </div>
+
+                                    <div class="cu-profile-stat-info">
+
+                                        <strong>
+                                            Gym registrations
+                                        </strong>
+
+                                        <span>
+                                            {{ customer.active_registrations }}
+                                            registered
+                                        </span>
+
+                                    </div>
+
+                                    <strong class="cu-profile-number">
+
+                                        {{ customer.registration_count }}
+
+                                    </strong>
+
+                                </div>
+
+                                <!-- TEAMS -->
+
+                                <div class="cu-profile-stat">
+
+                                    <div class="cu-profile-stat-icon cu-icon-blue">
+                                        <i data-lucide="shield"></i>
+                                    </div>
+
+                                    <div class="cu-profile-stat-info">
+
+                                        <strong>
+                                            Team memberships
+                                        </strong>
+
+                                        <span>
+                                            Current team affiliations
+                                        </span>
+
+                                    </div>
+
+                                    <strong class="cu-profile-number">
+
+                                        {{ customer.team_count }}
+
+                                    </strong>
+
+                                </div>
+
+                                <!-- EQUIPMENT -->
+
+                                <div class="cu-profile-stat">
+
+                                    <div class="cu-profile-stat-icon cu-icon-green">
+                                        <i data-lucide="package"></i>
+                                    </div>
+
+                                    <div class="cu-profile-stat-info">
+
+                                        <strong>
+                                            Active equipment loans
+                                        </strong>
+
+                                        <span>
+                                            {{ customer.checkout_count }}
+                                            total transactions
+                                        </span>
+
+                                    </div>
+
+                                    <strong class="cu-profile-number">
+
+                                        {{ customer.active_loans }}
+
+                                    </strong>
+
+                                </div>
+
+                                <!-- ACCOUNT INFORMATION -->
+
+                                <div class="cu-account-details">
+
+                                    <h3>
+                                        <i data-lucide="contact-round"></i>
+                                        Account information
+                                    </h3>
+
+                                    <div class="cu-account-row">
+
+                                        <span>Customer ID</span>
+
+                                        <strong>
+                                            #{{ '%04d' | format(customer.id) }}
+                                        </strong>
+
+                                    </div>
+
+                                    <div class="cu-account-row">
+
+                                        <span>Account role</span>
+
+                                        <strong>Customer</strong>
+
+                                    </div>
+
+                                    <div class="cu-account-row">
+
+                                        <span>Email address</span>
+
+                                        <strong>
+                                            {{ customer.email }}
+                                        </strong>
+
+                                    </div>
+
+                                </div>
+
+                                <button type="button"
+                                        class="cu-history-button"
+                                        onclick="openCustomerModal('historyCustomer{{ customer.id }}')">
+
+                                    <i data-lucide="history"></i>
+
+                                    View Activity History
+
+                                    <i data-lucide="arrow-right"></i>
+
+                                </button>
+
+                            </div>
+
+                        </article>
+
+                    {% else %}
+
+                        <div class="cu-empty-state cu-empty-profile">
+
+                            <div class="cu-empty-icon">
+                                <i data-lucide="user-round"></i>
+                            </div>
+
+                            <h4>No customer selected.</h4>
+
+                            <p>
+                                Customer profiles will be available
+                                when accounts are created.
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                    <div class="cu-empty-state cu-empty-profile"
+                         id="customerProfileEmpty"
+                         hidden>
+
+                        <div class="cu-empty-icon">
+                            <i data-lucide="user-round"></i>
+                        </div>
+
+                        <h4>No matching profile.</h4>
+
+                        <p>Change your search or filter.</p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- COMMUNITY PARTICIPATION -->
+
+            <section class="cu-panel cu-participation">
+
+                <div class="cu-panel-heading">
+
+                    <div>
+
+                        <h3>Community participation</h3>
+
+                        <p>
+                            Customer engagement across facility services
+                        </p>
+
+                    </div>
+
+                    <div class="cu-panel-icon">
+                        <i data-lucide="chart-no-axes-combined"></i>
+                    </div>
+
+                </div>
+
+                <!-- GYM PARTICIPATION -->
+
+                <div class="cu-participation-item">
+
+                    <div class="cu-participation-heading">
+
+                        <div>
+
+                            <div class="cu-participation-icon cu-icon-orange">
+                                <i data-lucide="calendar-days"></i>
+                            </div>
+
+                            <div>
+
+                                <strong>
+                                    Gym session participation
+                                </strong>
+
+                                <span>
+                                    Customers with registered sessions
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="cu-participation-value">
+
+                            <strong>
+                                {{ registration_percentage }}%
+                            </strong>
+
+                            <span>
+                                {{ registered_players }}
+                                / {{ total_customers }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="cu-progress-track">
+
+                        <div class="cu-progress-fill cu-progress-orange"
+                             data-percentage="{{ registration_percentage }}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- TEAM PARTICIPATION -->
+
+                <div class="cu-participation-item">
+
+                    <div class="cu-participation-heading">
+
+                        <div>
+
+                            <div class="cu-participation-icon cu-icon-blue">
+                                <i data-lucide="shield"></i>
+                            </div>
+
+                            <div>
+
+                                <strong>Team participation</strong>
+
+                                <span>
+                                    Customers belonging to a team
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="cu-participation-value">
+
+                            <strong>{{ team_percentage }}%</strong>
+
+                            <span>
+                                {{ team_players }}
+                                / {{ total_customers }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="cu-progress-track">
+
+                        <div class="cu-progress-fill cu-progress-blue"
+                             data-percentage="{{ team_percentage }}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- EQUIPMENT PARTICIPATION -->
+
+                <div class="cu-participation-item">
+
+                    <div class="cu-participation-heading">
+
+                        <div>
+
+                            <div class="cu-participation-icon cu-icon-green">
+                                <i data-lucide="package"></i>
+                            </div>
+
+                            <div>
+
+                                <strong>
+                                    Active equipment borrowers
+                                </strong>
+
+                                <span>
+                                    Customers currently borrowing equipment
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <div class="cu-participation-value">
+
+                            <strong>
+                                {{ borrower_percentage }}%
+                            </strong>
+
+                            <span>
+                                {{ active_borrowers }}
+                                / {{ total_customers }}
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                    <div class="cu-progress-track">
+
+                        <div class="cu-progress-fill cu-progress-green"
+                             data-percentage="{{ borrower_percentage }}">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="cu-participation-note">
+
+                    <i data-lucide="info"></i>
+
+                    Customers may participate in multiple
+                    facility services.
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+
+            <footer class="cu-footer">
+
+                <span>© 2026 Hoop House</span>
+
+                <span>Facility Management System</span>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+    <!-- CUSTOMER MODALS -->
+
+    {% for customer in customers %}
+
+        <!-- EDIT CUSTOMER MODAL -->
+
+        <dialog class="cu-modal"
+                id="editCustomer{{ customer.id }}">
+
+            <div class="cu-modal-header">
+
+                <div class="cu-modal-icon">
+                    <i data-lucide="user-round-pen"></i>
+                </div>
+
+                <div>
+
+                    <h2>Edit customer</h2>
+
+                    <p>Update customer account information.</p>
+
+                </div>
+
+                <button type="button"
+                        class="cu-modal-close"
+                        aria-label="Close"
+                        onclick="closeCustomerModal('editCustomer{{ customer.id }}')">
+
+                    <i data-lucide="x"></i>
+
+                </button>
+
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('edit_customer', customer_id=customer.id) }}">
+
+                <div class="cu-modal-body">
+
+                    <div class="cu-form-group">
+
+                        <label for="customerName{{ customer.id }}">
+                            Full name
+                        </label>
+
+                        <input type="text"
+                               name="name"
+                               id="customerName{{ customer.id }}"
+                               value="{{ customer.name }}"
+                               maxlength="100"
+                               required>
+
+                    </div>
+
+                    <div class="cu-form-group">
+
+                        <label for="customerEmail{{ customer.id }}">
+                            Email address
+                        </label>
+
+                        <input type="email"
+                               name="email"
+                               id="customerEmail{{ customer.id }}"
+                               value="{{ customer.email }}"
+                               maxlength="190"
+                               required>
+
+                    </div>
+
+                    <div class="cu-form-notice">
+
+                        <i data-lucide="info"></i>
+
+                        <div>
+
+                            <strong>Account information</strong>
+
+                            <p>
+                                Changing the customer's email may
+                                change the email they use to sign in.
+                                Existing registrations and equipment
+                                records will remain unchanged.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="cu-modal-footer">
+
+                    <button type="button"
+                            class="cu-secondary-button"
+                            onclick="closeCustomerModal('editCustomer{{ customer.id }}')">
+
+                        Cancel
+
+                    </button>
+
+                    <button type="submit"
+                            class="cu-primary-button">
+
+                        <i data-lucide="check"></i>
+                        Save Changes
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </dialog>
+
+        <!-- ACTIVITY HISTORY MODAL -->
+
+        <dialog class="cu-modal cu-history-modal"
+                id="historyCustomer{{ customer.id }}">
+
+            <div class="cu-modal-header">
+
+                <div class="cu-modal-icon">
+                    <i data-lucide="history"></i>
+                </div>
+
+                <div>
+
+                    <h2>Activity history</h2>
+
+                    <p>{{ customer.name }}</p>
+
+                </div>
+
+                <button type="button"
+                        class="cu-modal-close"
+                        aria-label="Close"
+                        onclick="closeCustomerModal('historyCustomer{{ customer.id }}')">
+
+                    <i data-lucide="x"></i>
+
+                </button>
+
+            </div>
+
+            <div class="cu-modal-body">
+
+                <!-- HISTORY TABS -->
+
+                <div class="cu-history-tabs">
+
+                    <button type="button"
+                            class="cu-history-tab active"
+                            data-tab="registrations"
+                            onclick="switchHistoryTab('{{ customer.id }}', 'registrations')">
+
+                        <i data-lucide="calendar-days"></i>
+
+                        Registrations
+                        ({{ customer.registration_count }})
+
+                    </button>
+
+                    <button type="button"
+                            class="cu-history-tab"
+                            data-tab="teams"
+                            onclick="switchHistoryTab('{{ customer.id }}', 'teams')">
+
+                        <i data-lucide="shield"></i>
+
+                        Teams
+                        ({{ customer.team_count }})
+
+                    </button>
+
+                    <button type="button"
+                            class="cu-history-tab"
+                            data-tab="equipment"
+                            onclick="switchHistoryTab('{{ customer.id }}', 'equipment')">
+
+                        <i data-lucide="package"></i>
+
+                        Equipment
+                        ({{ customer.checkout_count }})
+
+                    </button>
+
+                </div>
+
+                <!-- REGISTRATION HISTORY -->
+
+                <div class="cu-history-content"
+                     data-content="registrations">
+
+                    {% for registration, session in customer.registrations %}
+
+                        <div class="cu-history-row">
+
+                            <div class="cu-history-row-icon cu-icon-orange">
+                                <i data-lucide="calendar-days"></i>
+                            </div>
+
+                            <div class="cu-history-row-info">
+
+                                <strong>{{ session.title }}</strong>
+
+                                <span>
+                                    {{ session.starts_at.strftime('%b %d, %Y · %I:%M %p') }}
+                                </span>
+
+                            </div>
+
+                            <span class="cu-status {{ registration.status }}">
+
+                                {{ registration.status | capitalize }}
+
+                            </span>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="cu-empty-state">
+
+                            <div class="cu-empty-icon">
+                                <i data-lucide="calendar-x"></i>
+                            </div>
+
+                            <h4>No registrations.</h4>
+
+                            <p>
+                                This customer has not registered
+                                for a gym session.
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- TEAM HISTORY -->
+
+                <div class="cu-history-content"
+                     data-content="teams"
+                     hidden>
+
+                    {% for team in customer.teams %}
+
+                        <div class="cu-history-row">
+
+                            <div class="cu-history-row-icon cu-icon-blue">
+
+                                {% if team.image_filename %}
+
+                                    <img src="{{ url_for('static', filename='images/teams/' ~ team.image_filename) }}"
+                                         alt="{{ team.name }}">
+
+                                {% else %}
+
+                                    <i data-lucide="shield"></i>
+
+                                {% endif %}
+
+                            </div>
+
+                            <div class="cu-history-row-info">
+
+                                <strong>{{ team.name }}</strong>
+
+                                <span>
+                                    {{ team.description or 'Team membership' }}
+                                </span>
+
+                            </div>
+
+                            {% if team.captain_id == customer.id %}
+
+                                <span class="cu-status captain">
+                                    Captain
+                                </span>
+
+                            {% else %}
+
+                                <span class="cu-status member">
+                                    Member
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="cu-empty-state">
+
+                            <div class="cu-empty-icon">
+                                <i data-lucide="shield"></i>
+                            </div>
+
+                            <h4>No team memberships.</h4>
+
+                            <p>
+                                This customer does not currently
+                                belong to a team.
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <!-- EQUIPMENT HISTORY -->
+
+                <div class="cu-history-content"
+                     data-content="equipment"
+                     hidden>
+
+                    {% for checkout, item in customer.checkouts %}
+
+                        <div class="cu-history-row">
+
+                            <div class="cu-history-row-icon cu-icon-green">
+                                <i data-lucide="package"></i>
+                            </div>
+
+                            <div class="cu-history-row-info">
+
+                                <strong>{{ item.name }}</strong>
+
+                                <span>
+
+                                    {{ checkout.quantity }} units
+
+                                    {% if checkout.requested_at %}
+
+                                        · {{ checkout.requested_at.strftime('%b %d, %Y') }}
+
+                                    {% endif %}
+
+                                </span>
+
+                            </div>
+
+                            <span class="cu-status {{ checkout.status }}">
+
+                                {{ checkout.status | replace('_', ' ') | capitalize }}
+
+                            </span>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="cu-empty-state">
+
+                            <div class="cu-empty-icon">
+                                <i data-lucide="package"></i>
+                            </div>
+
+                            <h4>No equipment activity.</h4>
+
+                            <p>
+                                Equipment requests and checkouts
+                                will appear here.
+                            </p>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+            <div class="cu-modal-footer">
+
+                <button type="button"
+                        class="cu-secondary-button"
+                        onclick="closeCustomerModal('historyCustomer{{ customer.id }}')">
+
+                    Close
+
+                </button>
+
+            </div>
+
+        </dialog>
+
+    {% endfor %}
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        const customerRows =
+            document.querySelectorAll(".cu-customer-row");
+
+        const customerProfiles =
+            document.querySelectorAll(".cu-profile");
+
+        const customerSearch =
+            document.getElementById("customerSearch");
+
+        const customerFilter =
+            document.getElementById("customerFilter");
+
+        const customerNoResults =
+            document.getElementById("customerNoResults");
+
+        const customerProfileEmpty =
+            document.getElementById("customerProfileEmpty");
+
+        let selectedCustomerId =
+            customerRows.length > 0
+                ? customerRows[0].dataset.id
+                : null;
+
+
+        // SELECT CUSTOMER
+
+        function selectCustomer(id) {
+
+            selectedCustomerId = String(id);
+
+            customerRows.forEach(row => {
+
+                const active =
+                    row.dataset.id === selectedCustomerId;
+
+                row.classList.toggle("active", active);
+
+                row.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
+
+            });
+
+            customerProfiles.forEach(profile => {
+
+                profile.hidden =
+                    profile.id !==
+                    "customerProfile" + selectedCustomerId;
+
+            });
+
+            customerProfileEmpty.hidden = true;
+
+        }
+
+
+        // SEARCH AND FILTER CUSTOMERS
+
+        function filterCustomers() {
+
+            const search =
+                customerSearch.value.toLowerCase().trim();
+
+            const filter =
+                customerFilter.value;
+
+            const visibleRows = [];
+
+            customerRows.forEach(row => {
+
+                const matchesSearch =
+                    row.dataset.search.includes(search);
+
+                let matchesFilter = true;
+
+                if (filter === "registered") {
+
+                    matchesFilter =
+                        Number(row.dataset.registered) > 0;
+
+                } else if (filter === "team") {
+
+                    matchesFilter =
+                        Number(row.dataset.team) > 0;
+
+                } else if (filter === "borrower") {
+
+                    matchesFilter =
+                        Number(row.dataset.borrower) > 0;
+
+                }
+
+                const visible =
+                    matchesSearch && matchesFilter;
+
+                row.hidden = !visible;
+
+                if (visible) {
+                    visibleRows.push(row);
+                }
+
+            });
+
+            document.getElementById("customerResultCount")
+                .textContent =
+                    `Showing ${visibleRows.length} of ${customerRows.length} customers`;
+
+            customerNoResults.hidden =
+                visibleRows.length > 0 ||
+                customerRows.length === 0;
+
+            if (visibleRows.length === 0) {
+
+                customerProfiles.forEach(profile => {
+                    profile.hidden = true;
+                });
+
+                customerRows.forEach(row => {
+
+                    row.classList.remove("active");
+
+                    row.setAttribute(
+                        "aria-pressed",
+                        "false"
+                    );
+
+                });
+
+                customerProfileEmpty.hidden =
+                    customerRows.length === 0;
+
+                selectedCustomerId = null;
+
+                return;
+
+            }
+
+            const selectedVisible =
+                visibleRows.some(row =>
+                    row.dataset.id === selectedCustomerId
+                );
+
+            if (!selectedVisible) {
+
+                selectCustomer(
+                    visibleRows[0].dataset.id
+                );
+
+            }
+
+        }
+
+
+        // SEARCH EVENTS
+
+        customerSearch.addEventListener(
+            "input",
+            filterCustomers
+        );
+
+        customerFilter.addEventListener(
+            "change",
+            filterCustomers
+        );
+
+
+        // OPEN MODAL
+
+        function openCustomerModal(id) {
+
+            const modal =
+                document.getElementById(id);
+
+            if (modal && !modal.open) {
+                modal.showModal();
+            }
+
+        }
+
+
+        // CLOSE MODAL
+
+        function closeCustomerModal(id) {
+
+            const modal =
+                document.getElementById(id);
+
+            if (modal && modal.open) {
+                modal.close();
+            }
+
+        }
+
+
+        // HISTORY TABS
+
+        function switchHistoryTab(customerId, tab) {
+
+            const modal =
+                document.getElementById(
+                    "historyCustomer" + customerId
+                );
+
+            modal.querySelectorAll(".cu-history-tab")
+                .forEach(button => {
+
+                    button.classList.toggle(
+                        "active",
+                        button.dataset.tab === tab
+                    );
+
+                });
+
+            modal.querySelectorAll(".cu-history-content")
+                .forEach(content => {
+
+                    content.hidden =
+                        content.dataset.content !== tab;
+
+                });
+
+        }
+
+
+        // PARTICIPATION PROGRESS BARS
+
+        document.querySelectorAll(".cu-progress-fill")
+            .forEach(bar => {
+
+                const percentage = Math.max(
+                    0,
+                    Math.min(
+                        100,
+                        Number(bar.dataset.percentage) || 0
+                    )
+                );
+
+                bar.style.width = percentage + "%";
+
+            });
+
+
+        // CLOSE MODALS WHEN CLICKING OUTSIDE
+
+        document.querySelectorAll(".cu-modal")
+            .forEach(modal => {
+
+                modal.addEventListener("click", event => {
+
+                    if (event.target !== modal) {
+                        return;
+                    }
+
+                    const rect =
+                        modal.getBoundingClientRect();
+
+                    const outside =
+                        event.clientX < rect.left ||
+                        event.clientX > rect.right ||
+                        event.clientY < rect.top ||
+                        event.clientY > rect.bottom;
+
+                    if (outside) {
+                        modal.close();
+                    }
+
+                });
+
+            });
+
+
+        // UNFINISHED SIDEBAR LINKS
+
+        document.querySelectorAll(".pending-link")
+            .forEach(link => {
+
+                link.addEventListener("click", event => {
+
+                    event.preventDefault();
+
+                    alert("This feature is coming soon.");
+
+                });
+
+            });
+
+
+        // INITIALIZE PAGE
+
+        filterCustomers();
+
+    </script>
+
+</body>
+</html>

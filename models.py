@@ -55,6 +55,7 @@ class Team(db.Model):
     max_players = db.Column(db.Integer, default=8, nullable=False)
     description = db.Column(db.String(255), default="")
     recruiting = db.Column(db.Boolean, default=True, nullable=False)
+    image_filename = db.Column(db.String(255), nullable=True)
 
 
 # TEAM MEMBERSHIPS

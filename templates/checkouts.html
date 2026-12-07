@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Equipment Checkouts | Hoop House</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Barlow+Condensed:ital,wght@1,700;1,800&display=swap"
+          rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+
+        <header class="topbar">
+            <div class="breadcrumb">
+                <span>Staff Portal</span>   <i data-lucide="chevron-right"></i>
+                <strong>Checkouts</strong>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar">
+                    {{ current_user.name[0] | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <p>Staff</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard-content checkout-page">
+
+            <!-- FLASH MESSAGES -->
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <!-- PAGE HEADING -->
+
+            <section class="co-page-heading">
+
+                <div>
+                    <span class="co-eyebrow">
+                        FACILITY OPERATIONS
+                    </span>
+
+                    <h1>Equipment Desk.</h1>
+
+                    <p>
+                        Every item. Every player. Accounted for.
+                    </p>
+                </div>
+
+                <div class="co-desk-status">
+                    <span></span>
+                    Equipment Operations
+                </div>
+
+            </section>
+
+            <!-- HERO BANNER -->
+
+            <section class="co-hero">
+
+                <div class="co-hero-main">
+
+                    <div class="co-hero-content">
+
+                        <span class="co-hero-label">
+                            HOOP HOUSE / EQUIPMENT CONTROL
+                        </span>
+
+                        <h2>Keep the game<br>moving.</h2>
+
+                        <p>
+                            Issue equipment, manage requests and
+                            process returns from one station.
+                        </p>
+
+                        <div class="co-hero-actions">
+
+                            <button type="button"
+                                    class="co-primary-button"
+                                    onclick="openCheckoutModal('issueModal')">
+
+                                <i data-lucide="arrow-up-right"></i>
+                                Issue Equipment
+
+                            </button>
+
+                            <button type="button"
+                                    class="co-outline-button"
+                                    onclick="showActiveLoans()">
+
+                                <i data-lucide="undo-2"></i>
+                                Process Return
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                    <!-- EQUIPMENT BOX ARTWORK -->
+
+                    <div class="co-hero-art">
+
+                        <svg viewBox="0 0 250 240"
+                             xmlns="http://www.w3.org/2000/svg"
+                             aria-hidden="true">
+
+                            <defs>
+
+                                <linearGradient id="cleancrate"
+                                                x1="0" y1="0"
+                                                x2="1" y2="1">
+
+                                    <stop offset="0"
+                                          stop-color="#41454d"/>
+
+                                    <stop offset="1"
+                                          stop-color="#24272d"/>
+
+                                </linearGradient>
+
+                                <linearGradient id="cleanedge">
+
+                                    <stop offset="0"
+                                          stop-color="#ffad68"/>
+
+                                    <stop offset="1"
+                                          stop-color="#f97316"/>
+
+                                </linearGradient>
+
+                            </defs>
+
+                            <!-- COURT MARKINGS -->
+
+                            <g transform="rotate(-12 125 120)"
+                               fill="none"
+                               stroke="#ffffff"
+                               stroke-width="1"
+                               opacity=".1">
+
+                                <rect x="15" y="10"
+                                      width="220" height="220"/>
+
+                                <path d="M15 120H235
+                                         M82 10V60H168V10
+                                         M82 230V180H168V230"/>
+
+                                <circle cx="125" cy="120" r="44"/>
+
+                                <path d="M45 10V32
+                                         A80 80 0 0 0 205 32V10"/>
+
+                            </g>
+
+                            <!-- DECORATIVE RING -->
+
+                            <g stroke="#f97316"
+                               opacity=".3"
+                               fill="none">
+
+                                <circle cx="125" cy="120" r="98"
+                                        stroke-dasharray="3 8"/>
+
+                                <path d="M12 120H35
+                                         M215 120H238
+                                         M125 8V25
+                                         M125 215V232"/>
+
+                            </g>
+
+                            <!-- BOX SHADOW -->
+
+                            <path d="M37 112L120 71L214 112L129 155Z"
+                                  fill="#121419"
+                                  opacity=".8"
+                                  transform="translate(0 52)"/>
+
+                            <!-- TOP FACE -->
+
+                            <path d="M40 83L123 43L210 83L127 124Z"
+                                  fill="#51555e"
+                                  stroke="#777c85"
+                                  stroke-width="1.5"/>
+
+                            <!-- LEFT FACE -->
+
+                            <path d="M40 83V151L127 193V124Z"
+                                  fill="url(#cleancrate)"
+                                  stroke="#777c85"
+                                  stroke-width="1.5"/>
+
+                            <!-- RIGHT FACE -->
+
+                            <path d="M127 124L210 83V151L127 193Z"
+                                  fill="#292d34"
+                                  stroke="#626770"
+                                  stroke-width="1.5"/>
+
+                            <!-- ORANGE PACKAGING TAPE -->
+
+                            <path d="M81 63L168 103L168 119
+                                     L150 128V111L63 72Z"
+                                  fill="url(#cleanedge)"/>
+
+                            <path d="M40 83L127 124L210 83"
+                                  stroke="#a1a6af"
+                                  stroke-width="1.5"
+                                  fill="none"/>
+
+                            <!-- ORANGE CORNER ACCENTS -->
+
+                            <g stroke="#f97316"
+                               stroke-width="2"
+                               fill="none">
+
+                                <path d="M49 126V145L68 154
+                                         M49 93L67 102
+                                         M201 127V145L183 154"/>
+
+                            </g>
+
+                            <!-- BARCODE -->
+
+                            <g transform="translate(68 120) skewY(26)"
+                               fill="#d1d5db">
+
+                                <rect width="39"
+                                      height="23"
+                                      rx="2"/>
+
+                                <g stroke="#343840"
+                                   stroke-width="1.5">
+
+                                    <path d="M5 4V16
+                                             M9 4V16
+                                             M13 4V16
+                                             M18 4V16
+                                             M21 4V16
+                                             M27 4V16
+                                             M31 4V16
+                                             M34 4V16"/>
+
+                                </g>
+
+                            </g>
+
+                        </svg>
+
+                    </div>
+
+                </div>
+
+                <!-- HERO STATISTICS -->
+
+                <div class="co-hero-stats">
+
+                    <div class="co-stat co-stat-pending">
+
+                        <div class="co-stat-value">
+                            <i data-lucide="clock-3"></i>
+                            <strong>{{ pending_count }}</strong>
+                        </div>
+
+                        <span>Pending requests</span>
+
+                        <div class="co-stat-accent"></div>
+
+                    </div>
+
+                    <div class="co-stat co-stat-active">
+
+                        <div class="co-stat-value">
+                            <i data-lucide="arrow-up-right"></i>
+                            <strong>{{ active_count }}</strong>
+                        </div>
+
+                        <span>Active loans</span>
+
+                        <div class="co-stat-accent"></div>
+
+                    </div>
+
+                    <div class="co-stat co-stat-returned">
+
+                        <div class="co-stat-value">
+                            <i data-lucide="check-circle"></i>
+                            <strong>{{ returned_count }}</strong>
+                        </div>
+
+                        <span>Completed returns</span>
+
+                        <div class="co-stat-accent"></div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- REQUEST QUEUE AND CIRCULATION -->
+
+            <div class="co-panels">
+
+                <!-- REQUEST QUEUE -->
+
+                <section class="co-panel">
+
+                    <div class="co-panel-header">
+
+                        <div>
+                            <h3>Request queue</h3>
+                            <p>Equipment awaiting approval</p>
+                        </div>
+
+                        <span class="co-pending-count">
+                            {{ pending_count }} pending
+                        </span>
+
+                    </div>
+
+                    <div class="co-request-list">
+
+                        {% for checkout, customer, item in pending_records[:3] %}
+
+                            <article class="co-request-card">
+
+                                <div class="co-request-top">
+
+                                    <div class="co-request-avatar">
+                                        {{ customer.name[:1] | upper }}
+                                    </div>
+
+                                    <div class="co-request-info">
+
+                                        <strong>
+                                            {{ customer.name }}
+                                        </strong>
+
+                                        <p>
+                                            {{ checkout.quantity }}
+                                            × {{ item.name }}
+                                        </p>
+
+                                    </div>
+
+                                    <i data-lucide="package"></i>
+
+                                </div>
+
+                                <div class="co-request-meta">
+
+                                    <span>
+                                        <i data-lucide="clock-3"></i>
+
+                                        {% if checkout.requested_at %}
+                                            {{ checkout.requested_at.strftime('%b %d, %I:%M %p') }}
+                                        {% else %}
+                                            Date unavailable
+                                        {% endif %}
+
+                                    </span>
+
+                                    <span>
+                                        {{ item.available_quantity }}
+                                        available
+                                    </span>
+
+                                </div>
+
+                                <div class="co-request-actions">
+
+                                    <form method="POST"
+                                          action="{{ url_for('approve_checkout', checkout_id=checkout.id) }}">
+
+                                        <button type="submit"
+                                                class="co-approve-button"
+                                                {% if item.available_quantity < checkout.quantity %}
+                                                    disabled
+                                                {% endif %}>
+
+                                            <i data-lucide="check"></i>
+                                            Approve
+
+                                        </button>
+
+                                    </form>
+
+                                    <form method="POST"
+                                          action="{{ url_for('cancel_checkout', checkout_id=checkout.id) }}"
+                                          onsubmit="return confirm('Decline this equipment request?')">
+
+                                        <button type="submit"
+                                                class="co-decline-button">
+
+                                            Decline
+
+                                        </button>
+
+                                    </form>
+
+                                </div>
+
+                            </article>
+
+                        {% else %}
+
+                            <div class="co-empty-state">
+
+                                <div class="co-empty-icon">
+                                    <i data-lucide="inbox"></i>
+                                </div>
+
+                                <h4>You're all caught up.</h4>
+
+                                <p>
+                                    New equipment requests
+                                    will appear here.
+                                </p>
+
+                            </div>
+
+                        {% endfor %}
+
+                    </div>
+
+                    {% if pending_count > 0 %}
+
+                        <button type="button"
+                                class="co-view-link"
+                                onclick="setCheckoutFilter('requested', true)">
+
+                            View all requests
+                            <i data-lucide="arrow-right"></i>
+
+                        </button>
+
+                    {% endif %}
+
+                </section>
+
+                <!-- EQUIPMENT CIRCULATION -->
+
+                <section class="co-panel co-circulation-panel">
+
+                    <div class="co-panel-header">
+
+                        <div>
+                            <h3>Equipment circulation</h3>
+                            <p>Current equipment utilization</p>
+                        </div>
+
+                        <div class="co-panel-icon">
+                            <i data-lucide="chart-pie"></i>
+                        </div>
+
+                    </div>
+
+                    <div class="co-gauge">
+
+                        <svg viewBox="0 0 240 185"
+                             role="img"
+                             aria-label="{{ utilization }} percent of equipment on loan">
+
+                            <!-- GAUGE TRACK -->
+
+                            <path d="M45 145
+                                     A86 86 0 1 1 195 145"
+                                  fill="none"
+                                  stroke="#edf0f3"
+                                  stroke-width="14"
+                                  stroke-linecap="round"
+                                  pathLength="100"/>
+
+                            <!-- LIVE UTILIZATION -->
+
+                            <path d="M45 145
+                                     A86 86 0 1 1 195 145"
+                                  fill="none"
+                                  stroke="#f97316"
+                                  stroke-width="14"
+                                  stroke-linecap="round"
+                                  pathLength="100"
+                                  stroke-dasharray="{{ [0, [utilization, 100] | min] | max }} 100"
+                                  {% if utilization <= 0 %}
+                                      opacity="0"
+                                  {% endif %}/>
+
+                            <text x="120"
+                                  y="112"
+                                  text-anchor="middle"
+                                  class="co-gauge-number">
+
+                                {{ utilization }}%
+
+                            </text>
+
+                            <text x="120"
+                                  y="133"
+                                  text-anchor="middle"
+                                  class="co-gauge-label">
+
+                                ON LOAN
+
+                            </text>
+
+                        </svg>
+
+                    </div>
+
+                    <div class="co-circulation-details">
+
+                        <div class="co-circulation-row">
+
+                            <div>
+                                <span class="co-legend-dot co-dot-available"></span>
+                                Available units
+                            </div>
+
+                            <strong>{{ available_items }}</strong>
+
+                        </div>
+
+                        <div class="co-circulation-row">
+
+                            <div>
+                                <span class="co-legend-dot co-dot-loan"></span>
+                                Units on loan
+                            </div>
+
+                            <strong class="co-orange-text">
+                                {{ checked_out_items }}
+                            </strong>
+
+                        </div>
+
+                        <div class="co-circulation-row">
+
+                            <div>
+                                <span class="co-legend-dot co-dot-damaged"></span>
+                                Damaged units
+                            </div>
+
+                            <strong>{{ damaged_items }}</strong>
+
+                        </div>
+
+                        <div class="co-circulation-row co-circulation-total">
+
+                            <div>Total equipment</div>
+
+                            <strong>{{ total_items }}</strong>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- TRANSACTION LEDGER -->
+
+            <section class="co-panel co-ledger"
+                     id="transactionLedger">
+
+                <div class="co-panel-header">
+
+                    <div>
+                        <h3>Transaction ledger</h3>
+                        <p>
+                            Equipment movement and activity records
+                        </p>
+                    </div>
+
+                    <div class="co-panel-icon">
+                        <i data-lucide="clipboard-list"></i>
+                    </div>
+
+                </div>
+
+                <!-- STATUS FILTERS -->
+
+                <div class="co-ledger-toolbar">
+
+                    <div class="co-filter-tabs">
+
+                        <button type="button"
+                                class="co-filter-button active"
+                                data-filter="all">
+
+                            All transactions
+
+                        </button>
+
+                        <button type="button"
+                                class="co-filter-button"
+                                data-filter="requested">
+
+                            Requested
+
+                        </button>
+
+                        <button type="button"
+                                class="co-filter-button"
+                                data-filter="checked_out">
+
+                            Checked out
+
+                        </button>
+
+                        <button type="button"
+                                class="co-filter-button"
+                                data-filter="returned">
+
+                            Returned
+
+                        </button>
+
+                        <button type="button"
+                                class="co-filter-button"
+                                data-filter="cancelled">
+
+                            Cancelled
+
+                        </button>
+
+                    </div>
+
+                    <div class="co-search">
+
+                        <i data-lucide="search"></i>
+
+                        <input type="search"
+                               id="checkoutSearch"
+                               placeholder="Search transactions..."
+                               aria-label="Search transactions">
+
+                    </div>
+
+                </div>
+
+                <!-- TRANSACTIONS TABLE -->
+
+                <div class="co-table-wrapper">
+
+                    <table class="co-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>PLAYER / REFERENCE</th>
+                                <th>EQUIPMENT</th>
+                                <th>REQUESTED AT</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="checkoutTableBody">
+
+                            {% for checkout, customer, item in records %}
+
+                                <tr class="co-transaction-row"
+                                    data-status="{{ checkout.status }}"
+                                    data-search="{{ customer.name | lower }} {{ customer.email | lower }} {{ item.name | lower }} {{ checkout.id }}">
+
+                                    <td>
+
+                                        <div class="co-player-cell">
+
+                                            <div class="co-player-avatar">
+
+                                                {{ customer.name[:1] | upper }}
+
+                                            </div>
+
+                                            <div>
+
+                                                <strong>
+                                                    {{ customer.name }}
+                                                </strong>
+
+                                                <span>
+                                                    #{{ '%04d' | format(checkout.id) }}
+                                                </span>
+
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        <div class="co-equipment-cell">
+
+                                            <strong>{{ item.name }}</strong>
+
+                                            <span>
+                                                {{ checkout.quantity }} units
+                                            </span>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        <div class="co-date-cell">
+
+                                            {% if checkout.requested_at %}
+
+                                                <strong>
+                                                    {{ checkout.requested_at.strftime('%b %d, %Y') }}
+                                                </strong>
+
+                                                <span>
+                                                    {{ checkout.requested_at.strftime('%I:%M %p') }}
+                                                </span>
+
+                                            {% else %}
+
+                                                <span>Unavailable</span>
+
+                                            {% endif %}
+
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="co-status {{ checkout.status }}">
+
+                                            <span class="co-status-dot"></span>
+
+                                            {% if checkout.status == "requested" %}
+
+                                                Requested
+
+                                            {% elif checkout.status == "checked_out" %}
+
+                                                Checked out
+
+                                            {% elif checkout.status == "returned" %}
+
+                                                Returned
+
+                                            {% else %}
+
+                                                Cancelled
+
+                                            {% endif %}
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        {% if checkout.status == "requested" %}
+
+                                            <button type="button"
+                                                    class="co-table-action"
+                                                    onclick="openCheckoutModal('reviewModal{{ checkout.id }}')">
+
+                                                <i data-lucide="eye"></i>
+                                                Review
+
+                                            </button>
+
+                                        {% elif checkout.status == "checked_out" %}
+
+                                            <button type="button"
+                                                    class="co-table-action co-return-action"
+                                                    onclick="openCheckoutModal('returnModal{{ checkout.id }}')">
+
+                                                <i data-lucide="undo-2"></i>
+                                                Return
+
+                                            </button>
+
+                                        {% elif checkout.status == "returned" %}
+
+                                            <span class="co-completed-action">
+
+                                                <i data-lucide="check-circle"></i>
+                                                Complete
+
+                                            </span>
+
+                                        {% else %}
+
+                                            <span class="co-cancelled-action">
+                                                —
+                                            </span>
+
+                                        {% endif %}
+
+                                    </td>
+
+                                </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                    <!-- EMPTY TRANSACTIONS -->
+
+                    {% if not records %}
+
+                        <div class="co-empty-state co-ledger-empty">
+
+                            <div class="co-empty-icon">
+                                <i data-lucide="clipboard-list"></i>
+                            </div>
+
+                            <h4>No transactions yet.</h4>
+
+                            <p>
+                                Issue your first piece of equipment
+                                to get started.
+                            </p>
+
+                            <button type="button"
+                                    class="co-primary-button"
+                                    onclick="openCheckoutModal('issueModal')">
+
+                                <i data-lucide="plus"></i>
+                                Issue Equipment
+
+                            </button>
+
+                        </div>
+
+                    {% endif %}
+
+                    <!-- NO SEARCH RESULTS -->
+
+                    <div class="co-empty-state"
+                         id="checkoutNoResults"
+                         hidden>
+
+                        <div class="co-empty-icon">
+                            <i data-lucide="search-x"></i>
+                        </div>
+
+                        <h4>No matching transactions.</h4>
+
+                        <p>Try another search or status filter.</p>
+
+                    </div>
+
+                </div>
+
+                <div class="co-table-footer">
+
+                    <span id="checkoutResultCount">
+                        Showing {{ records | length }}
+                        of {{ records | length }} transactions
+                    </span>
+
+                    <span>
+                        <i data-lucide="database"></i>
+                        Equipment records
+                    </span>
+
+                </div>
+
+            </section>
+
+            <!-- FOOTER -->
+
+            <footer class="co-footer">
+
+                <span>© 2026 Hoop House</span>
+
+                <span>Facility Management System</span>
+
+            </footer>
+
+        </div>
+
+    </main>
+
+    <!-- ISSUE EQUIPMENT MODAL -->
+
+    <dialog class="co-modal" id="issueModal">
+
+        <div class="co-modal-header">
+
+            <div class="co-modal-icon">
+                <i data-lucide="arrow-up-right"></i>
+            </div>
+
+            <div>
+
+                <h2>Issue equipment</h2>
+
+                <p>Create a new equipment checkout.</p>
+
+            </div>
+
+            <button type="button"
+                    class="co-modal-close"
+                    aria-label="Close"
+                    onclick="closeCheckoutModal('issueModal')">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('create_checkout') }}"
+              id="issueEquipmentForm">
+
+            <div class="co-modal-body">
+
+                <div class="co-form-group">
+
+                    <label for="checkoutCustomer">
+                        Customer
+                    </label>
+
+                    <select name="user_id"
+                            id="checkoutCustomer"
+                            required>
+
+                        <option value="">
+                            Select a customer
+                        </option>
+
+                        {% for customer in customers %}
+
+                            <option value="{{ customer.id }}">
+
+                                {{ customer.name }}
+                                — {{ customer.email }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="co-form-group">
+
+                    <label for="checkoutEquipment">
+                        Equipment
+                    </label>
+
+                    <select name="equipment_id"
+                            id="checkoutEquipment"
+                            required>
+
+                        <option value="">
+                            Select equipment
+                        </option>
+
+                        {% for item in equipment %}
+
+                            <option value="{{ item.id }}"
+                                    data-available="{{ item.available_quantity }}"
+                                    {% if item.available_quantity <= 0 %}
+                                        disabled
+                                    {% endif %}>
+
+                                {{ item.name }}
+                                — {{ item.available_quantity }} available
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                <div class="co-form-group">
+
+                    <label for="checkoutQuantity">
+                        Quantity
+                    </label>
+
+                    <input type="number"
+                           name="quantity"
+                           id="checkoutQuantity"
+                           min="1"
+                           value="1"
+                           required>
+
+                </div>
+
+                <div class="co-form-notice">
+
+                    <i data-lucide="info"></i>
+
+                    <div>
+
+                        <strong id="availableStockText">
+                            Inventory availability
+                        </strong>
+
+                        <p>
+                            Available inventory will automatically
+                            decrease when equipment is issued.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="co-modal-footer">
+
+                <button type="button"
+                        class="co-secondary-button"
+                        onclick="closeCheckoutModal('issueModal')">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit"
+                        class="co-primary-button"
+                        id="issueSubmitButton">
+
+                    <i data-lucide="check"></i>
+                    Confirm Checkout
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- REVIEW AND RETURN MODALS -->
+
+    {% for checkout, customer, item in records %}
+
+        {% if checkout.status == "requested" %}
+
+            <!-- REVIEW REQUEST -->
+
+            <dialog class="co-modal"
+                    id="reviewModal{{ checkout.id }}">
+
+                <div class="co-modal-header">
+
+                    <div class="co-modal-icon">
+                        <i data-lucide="clipboard-check"></i>
+                    </div>
+
+                    <div>
+
+                        <h2>Review request</h2>
+
+                        <p>
+                            Transaction #{{ '%04d' | format(checkout.id) }}
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            class="co-modal-close"
+                            aria-label="Close"
+                            onclick="closeCheckoutModal('reviewModal{{ checkout.id }}')">
+
+                        <i data-lucide="x"></i>
+
+                    </button>
+
+                </div>
+
+                <div class="co-modal-body">
+
+                    <div class="co-detail-card">
+
+                        <div>
+                            <span>Customer</span>
+                            <strong>{{ customer.name }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Equipment</span>
+                            <strong>{{ item.name }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Requested quantity</span>
+                            <strong>{{ checkout.quantity }}</strong>
+                        </div>
+
+                        <div>
+                            <span>Available inventory</span>
+                            <strong>{{ item.available_quantity }}</strong>
+                        </div>
+
+                    </div>
+
+                    {% if item.available_quantity < checkout.quantity %}
+
+                        <div class="co-form-notice co-warning-notice">
+
+                            <i data-lucide="triangle-alert"></i>
+
+                            <div>
+                                <strong>Insufficient inventory</strong>
+                                <p>
+                                    There is not enough equipment
+                                    to approve this request.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="co-form-notice">
+
+                            <i data-lucide="info"></i>
+
+                            <div>
+                                <strong>Ready for approval</strong>
+                                <p>
+                                    Approving this request will
+                                    deduct {{ checkout.quantity }}
+                                    units from available inventory.
+                                </p>
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="co-modal-footer">
+
+                    <form method="POST"
+                          action="{{ url_for('cancel_checkout', checkout_id=checkout.id) }}"
+                          onsubmit="return confirm('Decline this equipment request?')">
+
+                        <button type="submit"
+                                class="co-secondary-button">
+
+                            Decline Request
+
+                        </button>
+
+                    </form>
+
+                    <form method="POST"
+                          action="{{ url_for('approve_checkout', checkout_id=checkout.id) }}">
+
+                        <button type="submit"
+                                class="co-primary-button"
+                                {% if item.available_quantity < checkout.quantity %}
+                                    disabled
+                                {% endif %}>
+
+                            <i data-lucide="check"></i>
+                            Approve Request
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </dialog>
+
+        {% elif checkout.status == "checked_out" %}
+
+            <!-- RETURN EQUIPMENT -->
+
+            <dialog class="co-modal"
+                    id="returnModal{{ checkout.id }}">
+
+                <div class="co-modal-header">
+
+                    <div class="co-modal-icon">
+                        <i data-lucide="undo-2"></i>
+                    </div>
+
+                    <div>
+
+                        <h2>Process return</h2>
+
+                        <p>
+                            Transaction #{{ '%04d' | format(checkout.id) }}
+                        </p>
+
+                    </div>
+
+                    <button type="button"
+                            class="co-modal-close"
+                            aria-label="Close"
+                            onclick="closeCheckoutModal('returnModal{{ checkout.id }}')">
+
+                        <i data-lucide="x"></i>
+
+                    </button>
+
+                </div>
+
+                <form method="POST"
+                      action="{{ url_for('return_checkout', checkout_id=checkout.id) }}">
+
+                    <div class="co-modal-body">
+
+                        <div class="co-detail-card">
+
+                            <div>
+                                <span>Customer</span>
+                                <strong>{{ customer.name }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Equipment</span>
+                                <strong>{{ item.name }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Total units returning</span>
+                                <strong>{{ checkout.quantity }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="co-form-group">
+
+                            <label for="damaged{{ checkout.id }}">
+                                Damaged quantity
+                            </label>
+
+                            <input type="number"
+                                   name="damaged_quantity"
+                                   id="damaged{{ checkout.id }}"
+                                   min="0"
+                                   max="{{ checkout.quantity }}"
+                                   value="0"
+                                   required
+                                   data-return-summary
+                                   data-checkout-id="{{ checkout.id }}"
+                                   data-total="{{ checkout.quantity }}">
+
+                            <small>
+                                Enter 0 if all equipment is
+                                in good condition.
+                            </small>
+
+                        </div>
+
+                        <div class="co-return-summary">
+
+                            <div class="co-return-good">
+
+                                <i data-lucide="check-circle"></i>
+
+                                <span>Available inventory</span>
+
+                                <strong id="goodReturn{{ checkout.id }}">
+                                    +{{ checkout.quantity }}
+                                </strong>
+
+                            </div>
+
+                            <div class="co-return-damaged">
+
+                                <i data-lucide="triangle-alert"></i>
+
+                                <span>Damaged inventory</span>
+
+                                <strong id="damagedReturn{{ checkout.id }}">
+                                    +0
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="co-form-notice">
+
+                            <i data-lucide="info"></i>
+
+                            <div>
+
+                                <strong>Complete equipment return</strong>
+
+                                <p>
+                                    All units in this transaction
+                                    will be returned. Damaged units
+                                    will not become available for checkout.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="co-modal-footer">
+
+                        <button type="button"
+                                class="co-secondary-button"
+                                onclick="closeCheckoutModal('returnModal{{ checkout.id }}')">
+
+                            Cancel
+
+                        </button>
+
+                        <button type="submit"
+                                class="co-primary-button">
+
+                            <i data-lucide="check"></i>
+                            Confirm Return
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </dialog>
+
+        {% endif %}
+
+    {% endfor %}
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        let currentCheckoutFilter = "all";
+
+        const searchInput =
+            document.getElementById("checkoutSearch");
+
+        const transactionRows =
+            document.querySelectorAll(".co-transaction-row");
+
+        const filterButtons =
+            document.querySelectorAll(".co-filter-button");
+
+        const resultCount =
+            document.getElementById("checkoutResultCount");
+
+        const noResults =
+            document.getElementById("checkoutNoResults");
+
+
+        // OPEN MODAL
+
+        function openCheckoutModal(id) {
+
+            const modal = document.getElementById(id);
+
+            if (modal && !modal.open) {
+                modal.showModal();
+            }
+
+        }
+
+
+        // CLOSE MODAL
+
+        function closeCheckoutModal(id) {
+
+            const modal = document.getElementById(id);
+
+            if (modal && modal.open) {
+                modal.close();
+            }
+
+        }
+
+
+        // FILTER TRANSACTIONS
+
+        function filterCheckoutTransactions() {
+
+            const searchTerm =
+                searchInput.value.toLowerCase().trim();
+
+            let visibleCount = 0;
+
+            transactionRows.forEach(row => {
+
+                const matchesStatus =
+                    currentCheckoutFilter === "all" ||
+                    row.dataset.status === currentCheckoutFilter;
+
+                const matchesSearch =
+                    row.dataset.search.includes(searchTerm);
+
+                const visible =
+                    matchesStatus && matchesSearch;
+
+                row.hidden = !visible;
+
+                if (visible) {
+                    visibleCount++;
+                }
+
+            });
+
+            resultCount.textContent =
+                `Showing ${visibleCount} of ${transactionRows.length} transactions`;
+
+            noResults.hidden =
+                visibleCount !== 0 ||
+                transactionRows.length === 0;
+
+        }
+
+
+        // CHANGE ACTIVE FILTER
+
+        function setCheckoutFilter(status, scrollToLedger = false) {
+
+            currentCheckoutFilter = status;
+
+            filterButtons.forEach(button => {
+
+                button.classList.toggle(
+                    "active",
+                    button.dataset.filter === status
+                );
+
+            });
+
+            if (scrollToLedger) {
+                searchInput.value = "";
+            }
+
+            filterCheckoutTransactions();
+
+            if (scrollToLedger) {
+
+                document.getElementById("transactionLedger")
+                    .scrollIntoView({
+                        behavior: "smooth",
+                        block: "start"
+                    });
+
+            }
+
+        }
+
+
+        // SHOW ACTIVE LOANS
+
+        function showActiveLoans() {
+
+            setCheckoutFilter("checked_out", true);
+
+        }
+
+
+        // FILTER BUTTON EVENTS
+
+        filterButtons.forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                setCheckoutFilter(button.dataset.filter);
+
+            });
+
+        });
+
+
+        // SEARCH EVENT
+
+        searchInput.addEventListener(
+            "input",
+            filterCheckoutTransactions
+        );
+
+
+        // EQUIPMENT AVAILABILITY
+
+        const equipmentSelect =
+            document.getElementById("checkoutEquipment");
+
+        const quantityInput =
+            document.getElementById("checkoutQuantity");
+
+        const stockText =
+            document.getElementById("availableStockText");
+
+        const issueButton =
+            document.getElementById("issueSubmitButton");
+
+        const customerSelect =
+            document.getElementById("checkoutCustomer");
+
+
+        function updateEquipmentAvailability() {
+
+            const selectedOption =
+                equipmentSelect.options[equipmentSelect.selectedIndex];
+
+            const available =
+                Number(selectedOption.dataset.available || 0);
+
+            if (!equipmentSelect.value) {
+
+                quantityInput.removeAttribute("max");
+
+                stockText.textContent =
+                    "Select equipment to view available inventory.";
+
+            } else {
+
+                quantityInput.max = available;
+
+                stockText.textContent =
+                    `${available} units currently available.`;
+
+                if (Number(quantityInput.value) > available) {
+                    quantityInput.value = available;
+                }
+
+            }
+
+            validateCheckoutForm();
+
+        }
+
+
+        function validateCheckoutForm() {
+
+            const selectedOption =
+                equipmentSelect.options[equipmentSelect.selectedIndex];
+
+            const available =
+                Number(selectedOption.dataset.available || 0);
+
+            const quantity =
+                Number(quantityInput.value);
+
+            issueButton.disabled =
+                !customerSelect.value ||
+                !equipmentSelect.value ||
+                !Number.isInteger(quantity) ||
+                quantity < 1 ||
+                quantity > available;
+
+        }
+
+
+        equipmentSelect.addEventListener(
+            "change",
+            updateEquipmentAvailability
+        );
+
+        customerSelect.addEventListener(
+            "change",
+            validateCheckoutForm
+        );
+
+        quantityInput.addEventListener(
+            "input",
+            validateCheckoutForm
+        );
+
+
+        // VALIDATE CHECKOUT BEFORE SUBMITTING
+
+        document.getElementById("issueEquipmentForm")
+            .addEventListener("submit", function(event) {
+
+                validateCheckoutForm();
+
+                if (issueButton.disabled) {
+
+                    event.preventDefault();
+
+                    alert(
+                        "Please select a valid customer, equipment and quantity."
+                    );
+
+                }
+
+            });
+
+
+        // LIVE RETURN SUMMARY
+
+        function updateReturnSummary(input, checkoutId, total) {
+
+            let damaged = Number(input.value);
+
+            if (!Number.isInteger(damaged)) {
+                damaged = 0;
+            }
+
+            damaged = Math.max(0, Math.min(total, damaged));
+
+            const good = total - damaged;
+
+            document.getElementById("goodReturn" + checkoutId)
+                .textContent = "+" + good;
+
+            document.getElementById("damagedReturn" + checkoutId)
+                .textContent = "+" + damaged;
+
+        }
+
+        document.querySelectorAll("[data-return-summary]")
+            .forEach(input => {
+                input.addEventListener("input", function() {
+                    updateReturnSummary(
+                        input,
+                        Number(input.dataset.checkoutId),
+                        Number(input.dataset.total)
+                    );
+                });
+            });
+
+
+        // CLOSE MODALS WHEN CLICKING OUTSIDE
+
+        document.querySelectorAll(".co-modal").forEach(modal => {
+
+            modal.addEventListener("click", function(event) {
+
+                if (event.target !== modal) {
+                    return;
+                }
+
+                const rect = modal.getBoundingClientRect();
+
+                const outside =
+                    event.clientX < rect.left ||
+                    event.clientX > rect.right ||
+                    event.clientY < rect.top ||
+                    event.clientY > rect.bottom;
+
+                if (outside) {
+                    modal.close();
+                }
+
+            });
+
+        });
+
+
+        // UNFINISHED SIDEBAR FEATURES
+
+        document.querySelectorAll(".pending-link")
+            .forEach(link => {
+
+                link.addEventListener("click", function(event) {
+
+                    event.preventDefault();
+
+                    alert("This feature is coming soon.");
+
+                });
+
+            });
+
+
+        // INITIALIZE
+
+        updateEquipmentAvailability();
+
+        filterCheckoutTransactions();
+
+    </script>
+
+</body>
+</html>

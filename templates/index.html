@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoop House</title>
+</head>
+<body>
+
+    <nav>
+        <h2>Hoop House</h2>
+        <a href="{{ url_for('login') }}">Login</a>
+        <a href="{{ url_for('register') }}">Register</a>
+    </nav>
+
+    <main>
+        <h1>Welcome to Hoop House</h1>
+
+        <p>Your home for basketball, competition, and community.</p>
+
+        <h2>What We Offer</h2>
+
+        <ul>
+            <li>Open Gym Registration</li>
+            <li>Team Creation and Recruitment</li>
+            <li>Basketball Leagues</li>
+            <li>Equipment Checkout</li>
+        </ul>
+
+        <a href="{{ url_for('register') }}">Get Started</a>
+    </main>
+
+    <footer>
+        <p>&copy; 2026 Hoop House</p>
+    </footer>
+
+</body>
+</html>

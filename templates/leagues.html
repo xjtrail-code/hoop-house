@@ -1,0 +1,816 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Leagues | Hoop House</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/styles.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+
+    {% include "sidebar.html" %}
+
+    <main class="main-content">
+
+        <!-- TOPBAR -->
+        <header class="topbar">
+
+            <div class="breadcrumb">
+                Staff Portal / <strong>Leagues</strong>
+            </div>
+
+            <div class="user-profile">
+                <div class="avatar">
+                    {{ current_user.name[0] | upper }}
+                </div>
+
+                <div>
+                    <strong>{{ current_user.name }}</strong>
+                    <p>Staff Member</p>
+                </div>
+            </div>
+
+        </header>
+
+        <div class="dashboard-content leagues-page">
+
+            <!-- FLASH MESSAGES -->
+            {% with messages = get_flashed_messages() %}
+                {% for message in messages %}
+                    <div class="flash-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endwith %}
+
+            <!-- HERO BANNER -->
+            <section class="league-hero">
+
+                <div class="league-hero-content">
+
+                    <div class="league-hero-label">
+                        <i data-lucide="trophy"></i>
+                        HOOP HOUSE COMPETITIONS
+                    </div>
+
+                    <h1>Own the season<span>.</span></h1>
+
+                    <p>
+                        Build leagues. Bring teams together.
+                        Grow the game.
+                    </p>
+
+                    <button type="button"
+                            class="primary-button"
+                            onclick="openModal('createLeagueModal')">
+
+                        <i data-lucide="plus"></i>
+                        Create League
+
+                    </button>
+
+                </div>
+
+                <!-- BASKETBALL COURT DECORATION -->
+                <div class="league-hero-art" aria-hidden="true">
+
+                    <svg viewBox="0 0 400 250"
+                         fill="none"
+                         xmlns="http://www.w3.org/2000/svg">
+
+                        <g stroke="currentColor" stroke-width="1.5">
+
+                            <rect x="15" y="15"
+                                  width="370" height="220"
+                                  rx="4"/>
+
+                            <path d="M200 15V235"/>
+
+                            <circle cx="200" cy="125" r="43"/>
+
+                            <rect x="15" y="75"
+                                  width="85" height="100"/>
+
+                            <rect x="300" y="75"
+                                  width="85" height="100"/>
+
+                            <circle cx="100" cy="125" r="35"/>
+
+                            <circle cx="300" cy="125" r="35"/>
+
+                            <path d="M15 35 A100 100 0 0 1 15 215"/>
+
+                            <path d="M385 35 A100 100 0 0 0 385 215"/>
+
+                            <circle cx="35" cy="125" r="8"/>
+
+                            <circle cx="365" cy="125" r="8"/>
+
+                        </g>
+
+                    </svg>
+
+                </div>
+
+                <div class="league-hero-trophy">
+                    <i data-lucide="trophy"></i>
+                </div>
+
+            </section>
+
+            <!-- COMPACT STATISTICS -->
+            <section class="league-metrics">
+
+                <div class="league-metric">
+
+                    <div class="league-metric-icon">
+                        <i data-lucide="trophy"></i>
+                    </div>
+
+                    <div>
+                        <strong>{{ total_leagues }}</strong>
+                        <span>Total Leagues</span>
+                    </div>
+
+                </div>
+
+                <div class="league-metric">
+
+                    <div class="league-metric-icon">
+                        <i data-lucide="shield"></i>
+                    </div>
+
+                    <div>
+                        <strong>{{ participating_teams }}</strong>
+                        <span>Participating Teams</span>
+                    </div>
+
+                </div>
+
+                <div class="league-metric">
+
+                    <div class="league-metric-icon">
+                        <i data-lucide="clipboard-list"></i>
+                    </div>
+
+                    <div>
+                        <strong>{{ total_enrollments }}</strong>
+                        <span>Total Enrollments</span>
+                    </div>
+
+                </div>
+
+            </section>
+
+            <!-- LEAGUE DIRECTORY HEADER -->
+            <section class="league-directory">
+
+                <div class="league-directory-header">
+
+                    <div>
+
+                        <span class="league-section-label">
+                            COMPETITIONS
+                        </span>
+
+                        <h2>League Directory</h2>
+
+                        <p>
+                            Manage your competitions and
+                            participating teams.
+                        </p>
+
+                    </div>
+
+                    <div class="gym-search">
+
+                        <i data-lucide="search"></i>
+
+                        <input type="text"
+                               id="leagueSearch"
+                               placeholder="Search leagues..."
+                               oninput="filterLeagues()">
+
+                    </div>
+
+                </div>
+
+                <!-- DIRECTORY COLUMN LABELS -->
+                {% if leagues %}
+
+                    <div class="league-directory-labels">
+
+                        <span>League / Season</span>
+                        <span>Participating Teams</span>
+                        <span>Actions</span>
+
+                    </div>
+
+                {% endif %}
+
+                <!-- LEAGUE LIST -->
+                <div class="league-list">
+
+                    {% for league in leagues %}
+
+                    <article class="league-row">
+
+                        <!-- LEAGUE IDENTITY -->
+                        <div class="league-identity">
+
+                            <div class="league-emblem">
+                                <i data-lucide="trophy"></i>
+                            </div>
+
+                            <div class="league-identity-text">
+
+                                <h3>{{ league.name }}</h3>
+
+                                <span>
+                                    <i data-lucide="calendar-days"></i>
+                                    {{ league.season }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- PARTICIPATING TEAMS -->
+                        <div class="league-participants">
+
+                            <div class="league-avatar-stack">
+
+                                {% for team in league.teams[:4] %}
+
+                                    <div class="league-avatar"
+                                         title="{{ team.name }}">
+
+                                        {% if team.image_filename %}
+
+                                            <img src="{{ url_for('static', filename='images/teams/' ~ team.image_filename) }}"
+                                                 alt="{{ team.name }}">
+
+                                        {% else %}
+
+                                            {{ team.name[0] | upper }}
+
+                                        {% endif %}
+
+                                    </div>
+
+                                {% endfor %}
+
+                                {% if league.team_count > 4 %}
+
+                                    <div class="league-avatar league-avatar-extra">
+                                        +{{ league.team_count - 4 }}
+                                    </div>
+
+                                {% endif %}
+
+                                {% if not league.teams %}
+
+                                    <div class="league-avatar league-avatar-empty">
+                                        <i data-lucide="users"></i>
+                                    </div>
+
+                                {% endif %}
+
+                            </div>
+
+                            <span class="league-participant-count">
+
+                                {{ league.team_count }}
+
+                                {{ 'team' if league.team_count == 1 else 'teams' }}
+
+                            </span>
+
+                        </div>
+
+                        <!-- ACTIONS -->
+                        <div class="league-row-actions">
+
+                            <button type="button"
+                                    class="league-manage-button"
+                                    onclick="openModal('manageLeague{{ league.id }}')">
+
+                                <i data-lucide="users"></i>
+                                Manage Teams
+
+                            </button>
+
+                            <button type="button"
+                                    class="league-icon-button"
+                                    title="Edit league"
+                                    aria-label="Edit league"
+                                    onclick="openModal('editLeague{{ league.id }}')">
+
+                                <i data-lucide="pencil"></i>
+
+                            </button>
+
+                            <form action="{{ url_for('delete_league', league_id=league.id) }}"
+                                  method="POST"
+                                  onsubmit="return confirm('Delete this league and its enrollments? Existing teams will not be deleted.');">
+
+                                <button type="submit"
+                                        class="league-icon-button league-delete-button"
+                                        title="Delete league"
+                                        aria-label="Delete league">
+
+                                    <i data-lucide="trash-2"></i>
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                    {% else %}
+
+                    <!-- EMPTY STATE -->
+                    <div class="league-empty-state">
+
+                        <div class="league-empty-trophy">
+                            <i data-lucide="trophy"></i>
+                        </div>
+
+                        <span class="league-section-label">
+                            YOUR NEXT COMPETITION
+                        </span>
+
+                        <h2>Every season starts somewhere.</h2>
+
+                        <p>
+                            Create your first league and bring
+                            your basketball teams together.
+                        </p>
+
+                        <button type="button"
+                                class="primary-button"
+                                onclick="openModal('createLeagueModal')">
+
+                            <i data-lucide="plus"></i>
+                            Create First League
+
+                        </button>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                <div id="noLeagueResults"
+                     class="league-empty-state"
+                     hidden>
+
+                    <i data-lucide="search"></i>
+
+                    <h3>No matching leagues</h3>
+
+                    <p>Try searching for a different name or season.</p>
+
+                </div>
+
+            </section>
+
+            <footer class="footer">
+                &copy; 2026 Hoop House. Facility Management System.
+            </footer>
+
+        </div>
+
+    </main>
+
+    <!-- CREATE LEAGUE MODAL -->
+    <dialog class="gym-modal league-modal"
+            id="createLeagueModal">
+
+        <div class="league-modal-heading">
+
+            <div class="league-modal-emblem">
+                <i data-lucide="trophy"></i>
+            </div>
+
+            <div>
+                <h2>Create League</h2>
+                <p>Start your next basketball competition.</p>
+            </div>
+
+            <button type="button"
+                    class="gym-modal-close"
+                    onclick="closeModal('createLeagueModal')"
+                    aria-label="Close">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <form action="{{ url_for('create_league') }}"
+              method="POST">
+
+            <div class="gym-modal-body">
+
+                <div class="gym-form-group">
+
+                    <label for="leagueName">League Name</label>
+
+                    <input type="text"
+                           id="leagueName"
+                           name="name"
+                           placeholder="e.g. Hoop House Championship"
+                           maxlength="120"
+                           required>
+
+                </div>
+
+                <div class="gym-form-group">
+
+                    <label for="leagueSeason">Season</label>
+
+                    <input type="text"
+                           id="leagueSeason"
+                           name="season"
+                           placeholder="e.g. Winter 2027"
+                           maxlength="80"
+                           required>
+
+                </div>
+
+                <div class="registration-notice">
+
+                    <i data-lucide="info"></i>
+
+                    <p>
+                        Once your league is created, you can
+                        enroll existing teams from the directory.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="gym-modal-footer">
+
+                <button type="button"
+                        class="gym-secondary-button"
+                        onclick="closeModal('createLeagueModal')">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit" class="primary-button">
+
+                    <i data-lucide="plus"></i>
+                    Create League
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    {% for league in leagues %}
+
+    <!-- EDIT LEAGUE MODAL -->
+    <dialog class="gym-modal league-modal"
+            id="editLeague{{ league.id }}">
+
+        <div class="league-modal-heading">
+
+            <div class="league-modal-emblem">
+                <i data-lucide="pencil"></i>
+            </div>
+
+            <div>
+                <h2>Edit League</h2>
+                <p>Update your competition details.</p>
+            </div>
+
+            <button type="button"
+                    class="gym-modal-close"
+                    onclick="closeModal('editLeague{{ league.id }}')"
+                    aria-label="Close">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <form action="{{ url_for('edit_league', league_id=league.id) }}"
+              method="POST">
+
+            <div class="gym-modal-body">
+
+                <div class="gym-form-group">
+
+                    <label for="editName{{ league.id }}">
+                        League Name
+                    </label>
+
+                    <input type="text"
+                           id="editName{{ league.id }}"
+                           name="name"
+                           value="{{ league.name }}"
+                           maxlength="120"
+                           required>
+
+                </div>
+
+                <div class="gym-form-group">
+
+                    <label for="editSeason{{ league.id }}">
+                        Season
+                    </label>
+
+                    <input type="text"
+                           id="editSeason{{ league.id }}"
+                           name="season"
+                           value="{{ league.season }}"
+                           maxlength="80"
+                           required>
+
+                </div>
+
+            </div>
+
+            <div class="gym-modal-footer">
+
+                <button type="button"
+                        class="gym-secondary-button"
+                        onclick="closeModal('editLeague{{ league.id }}')">
+
+                    Cancel
+
+                </button>
+
+                <button type="submit" class="primary-button">
+
+                    <i data-lucide="save"></i>
+                    Save Changes
+
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+    <!-- MANAGE LEAGUE TEAMS MODAL -->
+    <dialog class="gym-modal league-modal"
+            id="manageLeague{{ league.id }}">
+
+        <div class="league-modal-heading">
+
+            <div class="league-modal-emblem">
+                <i data-lucide="trophy"></i>
+            </div>
+
+            <div>
+
+                <h2>{{ league.name }}</h2>
+
+                <p>
+                    {{ league.season }} ·
+                    {{ league.team_count }} participating teams
+                </p>
+
+            </div>
+
+            <button type="button"
+                    class="gym-modal-close"
+                    onclick="closeModal('manageLeague{{ league.id }}')"
+                    aria-label="Close">
+
+                <i data-lucide="x"></i>
+
+            </button>
+
+        </div>
+
+        <div class="gym-modal-body">
+
+            <div class="league-roster-heading">
+
+                <h3>Participating Teams</h3>
+
+                <span>{{ league.team_count }} enrolled</span>
+
+            </div>
+
+            <div class="league-roster-list">
+
+                {% for team in league.teams %}
+
+                <div class="league-roster-row">
+
+                    <div class="league-roster-logo">
+
+                        {% if team.image_filename %}
+
+                            <img src="{{ url_for('static', filename='images/teams/' ~ team.image_filename) }}"
+                                 alt="{{ team.name }}">
+
+                        {% else %}
+
+                            <i data-lucide="shield"></i>
+
+                        {% endif %}
+
+                    </div>
+
+                    <div class="league-roster-info">
+
+                        <strong>{{ team.name }}</strong>
+
+                        <span>
+                            <i data-lucide="check-circle"></i>
+                            Enrolled
+                        </span>
+
+                    </div>
+
+                    <form action="{{ url_for('remove_league_team', league_id=league.id, team_id=team.id) }}"
+                          method="POST"
+                          onsubmit="return confirm('Remove this team from the league?');">
+
+                        <button type="submit"
+                                class="league-icon-button league-delete-button"
+                                title="Remove team"
+                                aria-label="Remove team">
+
+                            <i data-lucide="user-minus"></i>
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+                {% else %}
+
+                    <div class="league-roster-empty">
+
+                        <i data-lucide="users"></i>
+
+                        <p>No teams have been enrolled yet.</p>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- ENROLL TEAM -->
+            <form action="{{ url_for('add_league_team', league_id=league.id) }}"
+                  method="POST"
+                  class="league-enrollment-form">
+
+                <h3>Add a Team</h3>
+
+                <p>
+                    Select an existing team to enter this competition.
+                </p>
+
+                <div class="gym-form-group">
+
+                    <label for="addTeam{{ league.id }}">
+                        Available Teams
+                    </label>
+
+                    <select id="addTeam{{ league.id }}"
+                            name="team_id"
+                            required>
+
+                        <option value="">Select a team</option>
+
+                        {% for team in league.available_teams %}
+
+                            <option value="{{ team.id }}">
+                                {{ team.name }}
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                </div>
+
+                {% if not league.available_teams %}
+
+                    <div class="registration-notice">
+
+                        <i data-lucide="info"></i>
+
+                        <p>No additional teams available.</p>
+
+                    </div>
+
+                {% endif %}
+
+                <button type="submit"
+                        class="primary-button"
+                        {% if not league.available_teams %}disabled{% endif %}>
+
+                    <i data-lucide="plus"></i>
+                    Enroll Team
+
+                </button>
+
+            </form>
+
+        </div>
+
+        <div class="gym-modal-footer">
+
+            <button type="button"
+                    class="gym-secondary-button"
+                    onclick="closeModal('manageLeague{{ league.id }}')">
+
+                Done
+
+            </button>
+
+        </div>
+
+    </dialog>
+
+    {% endfor %}
+
+    <!-- JAVASCRIPT -->
+    <script>
+
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        function openModal(id) {
+            document.getElementById(id).showModal();
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).close();
+        }
+
+        function filterLeagues() {
+
+            const search = document
+                .getElementById("leagueSearch")
+                .value.toLowerCase().trim();
+
+            const rows = document.querySelectorAll(".league-row");
+
+            let visible = 0;
+
+            rows.forEach(row => {
+
+                const matches = row.textContent
+                    .toLowerCase().includes(search);
+
+                row.hidden = !matches;
+
+                if (matches) visible++;
+
+            });
+
+            document.getElementById("noLeagueResults").hidden =
+                rows.length === 0 || visible > 0;
+
+        }
+
+        document.querySelectorAll(".pending-link").forEach(link => {
+
+            link.addEventListener("click", event => {
+
+                event.preventDefault();
+                alert("This feature is coming soon.");
+
+            });
+
+        });
+
+    </script>
+
+</body>
+</html>

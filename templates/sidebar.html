@@ -1,0 +1,113 @@
+
+<aside class="sidebar">
+
+    <div class="brand">
+        <div class="brand-icon">🏀</div>
+
+        <div>
+            <h2>HOOP<span>HOUSE.</span></h2>
+            <p>Staff Portal</p>
+        </div>
+    </div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <nav class="navigation">
+
+        <!-- OVERVIEW -->
+        <a href="{{ url_for('dashboard') }}"
+           class="{{ 'active' if request.endpoint == 'dashboard' else '' }}">
+
+            <i data-lucide="layout-dashboard"></i>
+            Overview
+
+        </a>
+
+        <!-- GYM SESSIONS -->
+        <a href="{{ url_for('gym_sessions') }}"
+           class="{{ 'active' if request.endpoint == 'gym_sessions' else '' }}">
+
+            <i data-lucide="calendar-days"></i>
+            Gym Sessions
+
+        </a>
+
+        <!-- REGISTRATIONS -->
+        
+        <a href="{{ url_for('registrations') }}"
+        class="{{ 'active' if request.endpoint == 'registrations' else '' }}">
+            <i data-lucide="clipboard-list"></i>
+             Registrations
+        </a>
+
+        <!-- TEAMS -->
+        <a href="{{ url_for('teams') }}"
+           class="{{ 'active' if request.endpoint == 'teams' else '' }}">
+
+            <i data-lucide="users"></i>
+            Teams
+
+        </a>
+
+        <a href="{{ url_for('leagues') }}"
+         class="{{ 'active' if request.endpoint == 'leagues' else '' }}">
+
+            <i data-lucide="trophy"></i>
+            Leagues
+
+        </a>
+
+        <div class="nav-label">MANAGEMENT</div>
+
+        <!-- INVENTORY -->
+        <a href="{{ url_for('inventory') }}"
+         class="{{ 'active' if request.endpoint == 'inventory' else '' }}">
+
+            <i data-lucide="package"></i>
+             Inventory
+
+        </a>
+
+        <!-- CHECKOUTS -->
+        <a href="{{ url_for('checkouts') }}"
+         class="{{ 'active' if request.endpoint == 'checkouts' else '' }}">
+             <i data-lucide="arrow-left-right"></i>
+             Checkouts
+        </a>
+
+        <!-- CUSTOMERS -->
+        <a href="{{ url_for('customers') }}"
+           class="{{ 'active' if request.endpoint == 'customers' else '' }}">
+
+        <i data-lucide="user-round"></i>
+         Customers
+
+        </a>
+
+        <!-- REPORTS -->
+        <a href="#" class="pending-link">
+
+            <i data-lucide="chart-column"></i>
+            Reports
+
+        </a>
+
+    </nav>
+
+    <!-- LOGOUT -->
+    <div class="sidebar-bottom">
+
+        <form action="{{ url_for('logout') }}" method="POST">
+
+            <button class="logout-button" type="submit">
+
+                <i data-lucide="log-out"></i>
+                Sign Out
+
+            </button>
+
+        </form>
+
+    </div>
+
+</aside>
