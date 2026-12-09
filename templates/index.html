@@ -4,34 +4,102 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hoop House</title>
-</head>
-<body>
 
-    <nav>
-        <h2>Hoop House</h2>
-        <a href="{{ url_for('login') }}">Login</a>
-        <a href="{{ url_for('register') }}">Register</a>
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/home.css') }}">
+</head>
+
+<body class="home-page">
+
+    <nav class="navbar">
+        <a href="/" class="logo">HOOP<span>HOUSE</span></a>
+
+        <div class="nav-links">
+            <a href="{{ url_for('login') }}">Login</a>
+            <a class="btn-primary"
+               href="{{ url_for('register') }}">Join Now</a>
+        </div>
     </nav>
 
     <main>
-        <h1>Welcome to Hoop House</h1>
+        <section class="hero">
 
-        <p>Your home for basketball, competition, and community.</p>
+            <div class="hero-content">
+                <span class="eyebrow">THE HOME OF BASKETBALL</span>
 
-        <h2>What We Offer</h2>
+                <h1>YOUR GAME.<br>
+                    YOUR <span>HOUSE.</span>
+                </h1>
 
-        <ul>
-            <li>Open Gym Registration</li>
-            <li>Team Creation and Recruitment</li>
-            <li>Basketball Leagues</li>
-            <li>Equipment Checkout</li>
-        </ul>
+                <p>
+                    Find your team, get on the court, and
+                    become part of the basketball community.
+                </p>
 
-        <a href="{{ url_for('register') }}">Get Started</a>
+                <div class="hero-buttons">
+                    <a class="btn-primary"
+                       href="{{ url_for('register') }}">
+                        Get Started
+                    </a>
+
+                    <a class="btn-outline"
+                       href="{{ url_for('login') }}">
+                        Member Login
+                    </a>
+                </div>
+            </div>
+
+            <div class="court">
+                <div class="court-center"></div>
+                <div class="court-line"></div>
+                <div class="court-key top"></div>
+                <div class="court-key bottom"></div>
+            </div>
+
+        </section>
+
+        <section class="features">
+
+            <span class="eyebrow">BUILT FOR THE GAME</span>
+            <h2>Everything you need to play.</h2>
+
+            <div class="feature-grid">
+
+                <article class="feature-card">
+                    <span class="number">01</span>
+                    <h3>Open Gym</h3>
+                    <p>Discover and register for available
+                       basketball sessions.</p>
+                </article>
+
+                <article class="feature-card">
+                    <span class="number">02</span>
+                    <h3>Teams</h3>
+                    <p>Create teams and connect with
+                       other basketball players.</p>
+                </article>
+
+                <article class="feature-card">
+                    <span class="number">03</span>
+                    <h3>Leagues</h3>
+                    <p>Explore basketball leagues and
+                       competitive opportunities.</p>
+                </article>
+
+                <article class="feature-card">
+                    <span class="number">04</span>
+                    <h3>Equipment</h3>
+                    <p>Browse and check out available
+                       basketball equipment.</p>
+                </article>
+
+            </div>
+        </section>
     </main>
 
     <footer>
-        <p>&copy; 2026 Hoop House</p>
+        <a href="/" class="logo">HOOP<span>HOUSE</span></a>
+        <p>&copy; 2026 Hoop House. All rights reserved.</p>
     </footer>
 
 </body>

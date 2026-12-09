@@ -3,6 +3,7 @@ import os
 from models import Equipment, EquipmentCheckout, User
 from models import Equipment, EquipmentCheckout
 from models import TeamMembership, TeamRequest, LeagueTeam
+from sqlalchemy import text
 from models import League, LeagueTeam, Team
 from flask import Flask, render_template, request, redirect, url_for, flash , abort
 from flask_login import LoginManager, login_user, logout_user, login_required, current_user
@@ -118,16 +119,27 @@ def dashboard():
 
     if current_user.role == "staff":
 
-        total_customers = User.query.filter_by(
-            role="customer"
-        ).count()
+        # Handwritten SQL - Dashboard Statistics
 
-        total_sessions = GymSession.query.count()
-        total_teams = Team.query.count()
+        total_customers = db.session.execute(
+            text("SELECT COUNT(*) FROM users WHERE role = 'customer'")
+        ).scalar()
 
-        pending_requests = EquipmentCheckout.query.filter_by(
-            status="requested"
-        ).count()
+        total_sessions = db.session.execute(
+            text("SELECT COUNT(*) FROM gym_sessions")
+        ).scalar()
+
+        total_teams = db.session.execute(
+            text("SELECT COUNT(*) FROM teams")
+        ).scalar()
+
+        pending_requests = db.session.execute(
+            text("""
+                SELECT COUNT(*)
+                FROM equipment_checkouts
+                WHERE status = 'requested'
+            """)
+        ).scalar()
 
         upcoming_sessions = GymSession.query.filter(
             GymSession.starts_at >= datetime.now()
@@ -137,10 +149,15 @@ def dashboard():
 
         for session in upcoming_sessions:
 
-            registered = Registration.query.filter_by(
-                session_id=session.id,
-                status="registered"
-            ).count()
+            registered = db.session.execute(
+    text("""
+        SELECT COUNT(*)
+        FROM registrations
+        WHERE session_id = :session_id
+                AND status = 'registered'
+            """),
+             {"session_id": session.id}
+        ).scalar()
 
             sessions.append({
                 "title": session.title,
@@ -248,10 +265,17 @@ def gym_sessions():
     session_data = []
 
     for session in sessions:
-        registered = Registration.query.filter_by(
-            session_id=session.id,
-            status="registered"
-        ).count()
+
+        # Handwritten SQL - Count session registrations
+        registered = db.session.execute(
+            text("""
+                SELECT COUNT(*)
+                FROM registrations
+                WHERE session_id = :session_id
+                AND status = 'registered'
+            """),
+            {"session_id": session.id}
+        ).scalar()
 
         session_data.append({
             "id": session.id,
@@ -396,18 +420,36 @@ def registrations():
         GymSession.starts_at >= datetime.now()
     ).order_by(GymSession.starts_at).all()
 
+    # Handwritten SQL - Registration statistics
+
+    total_registrations = db.session.execute(
+        text("SELECT COUNT(*) FROM registrations")
+    ).scalar()
+
+    active_registrations = db.session.execute(
+        text("""
+            SELECT COUNT(*)
+            FROM registrations
+            WHERE status = 'registered'
+        """)
+    ).scalar()
+
+    cancelled_registrations = db.session.execute(
+        text("""
+            SELECT COUNT(*)
+            FROM registrations
+            WHERE status = 'cancelled'
+        """)
+    ).scalar()
+
     return render_template(
         "registrations.html",
         records=records,
         customers=customers,
         sessions=sessions,
-        total_registrations=Registration.query.count(),
-        active_registrations=Registration.query.filter_by(
-            status="registered"
-        ).count(),
-        cancelled_registrations=Registration.query.filter_by(
-            status="cancelled"
-        ).count()
+        total_registrations=total_registrations,
+        active_registrations=active_registrations,
+        cancelled_registrations=cancelled_registrations
     )
 
 @app.route("/staff/registrations/create", methods=["POST"])
@@ -434,34 +476,54 @@ def create_registration():
         flash("Cannot register for a past session.")
         return redirect(url_for("registrations"))
 
-    existing = Registration.query.filter_by(
-        user_id=user_id,
-        session_id=session_id
-    ).first()
+    # Handwritten SQL - Check existing registration
+    existing = db.session.execute(
+        text("""
+            SELECT id, status
+            FROM registrations
+            WHERE user_id = :user_id
+            AND session_id = :session_id
+        """),
+        {"user_id": user_id, "session_id": session_id}
+    ).mappings().first()
 
-    if existing and existing.status == "registered":
+    if existing and existing["status"] == "registered":
         flash("This customer is already registered.")
         return redirect(url_for("registrations"))
 
-    registered_count = Registration.query.filter_by(
-        session_id=session_id,
-        status="registered"
-    ).count()
+    # Handwritten SQL - Check session capacity
+    registered_count = db.session.execute(
+        text("""
+            SELECT COUNT(*)
+            FROM registrations
+            WHERE session_id = :session_id
+            AND status = 'registered'
+        """),
+        {"session_id": session_id}
+    ).scalar()
 
     if registered_count >= session.capacity:
         flash("This gym session is full.")
         return redirect(url_for("registrations"))
 
-    if existing:
-        existing.status = "registered"
-    else:
-        registration = Registration(
-            user_id=user_id,
-            session_id=session_id,
-            status="registered"
-        )
-
-        db.session.add(registration)
+    # Handwritten SQL - Insert or restore registration
+    db.session.execute(
+        text("""
+            INSERT INTO registrations (
+                user_id,
+                session_id,
+                status
+            )
+            VALUES (
+                :user_id,
+                :session_id,
+                'registered'
+            )
+            ON CONFLICT(user_id, session_id)
+            DO UPDATE SET status = 'registered'
+        """),
+        {"user_id": user_id, "session_id": session_id}
+    )
 
     db.session.commit()
 
@@ -499,16 +561,33 @@ def update_registration_status(registration_id):
             flash("Cannot restore a registration for a past session.")
             return redirect(url_for("registrations"))
 
-        registered_count = Registration.query.filter_by(
-            session_id=session.id,
-            status="registered"
-        ).count()
+        # Handwritten SQL - Check session capacity
+        registered_count = db.session.execute(
+            text("""
+                SELECT COUNT(*)
+                FROM registrations
+                WHERE session_id = :session_id
+                AND status = 'registered'
+            """),
+            {"session_id": session.id}
+        ).scalar()
 
         if registered_count >= session.capacity:
             flash("Cannot restore registration. Session is full.")
             return redirect(url_for("registrations"))
 
-    registration.status = new_status
+    # Handwritten SQL - Update registration status
+    db.session.execute(
+        text("""
+            UPDATE registrations
+            SET status = :status
+            WHERE id = :registration_id
+        """),
+        {
+            "status": new_status,
+            "registration_id": registration_id
+        }
+    )
 
     db.session.commit()
 
@@ -1425,26 +1504,39 @@ def approve_checkout(checkout_id):
         flash("Invalid equipment quantity.")
         return redirect(url_for("checkouts"))
 
-    updated = EquipmentCheckout.query.filter_by(
-        id=checkout_id,
-        status="requested"
-    ).update({
-        EquipmentCheckout.status: "checked_out",
-        EquipmentCheckout.staff_id: current_user.id
-    }, synchronize_session=False)
+    # Handwritten SQL - Approve checkout
+    updated = db.session.execute(
+        text("""
+            UPDATE equipment_checkouts
+            SET status = 'checked_out',
+                staff_id = :staff_id
+            WHERE id = :checkout_id
+            AND status = 'requested'
+        """),
+        {
+            "staff_id": current_user.id,
+            "checkout_id": checkout_id
+        }
+    ).rowcount
 
     if updated != 1:
         db.session.rollback()
         flash("This request has already been processed.")
         return redirect(url_for("checkouts"))
 
-    stock_updated = Equipment.query.filter(
-        Equipment.id == checkout.equipment_id,
-        Equipment.available_quantity >= checkout.quantity
-    ).update({
-        Equipment.available_quantity:
-            Equipment.available_quantity - checkout.quantity
-    }, synchronize_session=False)
+    # Handwritten SQL - Update inventory
+    stock_updated = db.session.execute(
+        text("""
+            UPDATE equipment
+            SET available_quantity = available_quantity - :quantity
+            WHERE id = :equipment_id
+            AND available_quantity >= :quantity
+        """),
+        {
+            "quantity": checkout.quantity,
+            "equipment_id": checkout.equipment_id
+        }
+    ).rowcount
 
     if stock_updated != 1:
         db.session.rollback()
@@ -1522,30 +1614,42 @@ def return_checkout(checkout_id):
 
     good_quantity = checkout.quantity - damaged_quantity
 
-    updated = EquipmentCheckout.query.filter_by(
-        id=checkout_id,
-        status="checked_out"
-    ).update({
-        EquipmentCheckout.status: "returned"
-    }, synchronize_session=False)
+    # Handwritten SQL - Mark equipment as returned
+    updated = db.session.execute(
+        text("""
+            UPDATE equipment_checkouts
+            SET status = 'returned'
+            WHERE id = :checkout_id
+            AND status = 'checked_out'
+        """),
+        {"checkout_id": checkout_id}
+    ).rowcount
 
     if updated != 1:
         db.session.rollback()
         flash("This checkout has already been processed.")
         return redirect(url_for("checkouts"))
 
-    stock_updated = Equipment.query.filter(
-        Equipment.id == checkout.equipment_id,
-        Equipment.available_quantity
-        + Equipment.damaged_quantity
-        + checkout.quantity <= Equipment.total_quantity
-    ).update({
-        Equipment.available_quantity:
-            Equipment.available_quantity + good_quantity,
-
-        Equipment.damaged_quantity:
-            Equipment.damaged_quantity + damaged_quantity
-    }, synchronize_session=False)
+    # Handwritten SQL - Restore inventory
+    stock_updated = db.session.execute(
+        text("""
+            UPDATE equipment
+            SET available_quantity =
+                available_quantity + :good_quantity,
+                damaged_quantity =
+                damaged_quantity + :damaged_quantity
+            WHERE id = :equipment_id
+            AND available_quantity
+                + damaged_quantity
+                + :returned_quantity <= total_quantity
+        """),
+        {
+            "good_quantity": good_quantity,
+            "damaged_quantity": damaged_quantity,
+            "equipment_id": checkout.equipment_id,
+            "returned_quantity": checkout.quantity
+        }
+    ).rowcount
 
     if stock_updated != 1:
         db.session.rollback()
@@ -1557,7 +1661,6 @@ def return_checkout(checkout_id):
     flash("Equipment returned successfully.")
 
     return redirect(url_for("checkouts"))
-
 # =========================================
 # CUSTOMER MANAGEMENT
 # =========================================
@@ -1794,69 +1897,95 @@ def reports():
     if current_user.role != "staff":
         abort(403)
 
-    # CUSTOMER STATISTICS
+    # HANDWRITTEN SQL - CUSTOMER STATISTICS
 
-    total_customers = User.query.filter_by(
-        role="customer"
-    ).count()
+    total_customers = db.session.execute(
+        text("""
+            SELECT COUNT(*)
+            FROM users
+            WHERE role = 'customer'
+        """)
+    ).scalar()
 
-    # GYM SESSION STATISTICS
+    # HANDWRITTEN SQL - GYM SESSION STATISTICS
 
-    total_sessions = GymSession.query.count()
+    total_sessions = db.session.execute(
+        text("SELECT COUNT(*) FROM gym_sessions")
+    ).scalar()
 
-    total_registrations = Registration.query.filter_by(
-        status="registered"
-    ).count()
+    registration_stats = db.session.execute(
+        text("""
+            SELECT
+                COUNT(CASE WHEN status = 'registered'
+                    THEN 1 END) AS active,
+                COUNT(CASE WHEN status = 'cancelled'
+                    THEN 1 END) AS cancelled
+            FROM registrations
+        """)
+    ).mappings().one()
 
-    cancelled_registrations = Registration.query.filter_by(
-        status="cancelled"
-    ).count()
+    total_registrations = registration_stats["active"]
+    cancelled_registrations = registration_stats["cancelled"]
 
-    # TEAM AND LEAGUE STATISTICS
+    # HANDWRITTEN SQL - TEAM AND LEAGUE STATISTICS
 
-    total_teams = Team.query.count()
+    total_teams = db.session.execute(
+        text("SELECT COUNT(*) FROM teams")
+    ).scalar()
 
-    total_leagues = League.query.count()
+    total_leagues = db.session.execute(
+        text("SELECT COUNT(*) FROM leagues")
+    ).scalar()
 
-    # EQUIPMENT STATISTICS
+    # HANDWRITTEN SQL - EQUIPMENT STATISTICS
 
     equipment_records = Equipment.query.all()
 
-    total_equipment = sum(
-        item.total_quantity for item in equipment_records
-    )
+    equipment_stats = db.session.execute(
+        text("""
+            SELECT
+                COALESCE(SUM(total_quantity), 0) AS total,
+                COALESCE(SUM(available_quantity), 0) AS available,
+                COALESCE(SUM(damaged_quantity), 0) AS damaged
+            FROM equipment
+        """)
+    ).mappings().one()
 
-    available_equipment = sum(
-        item.available_quantity for item in equipment_records
-    )
+    total_equipment = equipment_stats["total"]
+    available_equipment = equipment_stats["available"]
+    damaged_equipment = equipment_stats["damaged"]
 
-    damaged_equipment = sum(
-        item.damaged_quantity for item in equipment_records
-    )
-
-    # CHECKOUT STATISTICS
+    # HANDWRITTEN SQL - CHECKOUT STATISTICS
 
     checkout_records = EquipmentCheckout.query.all()
 
-    total_checkouts = sum(
-        1 for checkout in checkout_records
-        if checkout.status in ["checked_out", "returned"]
-    )
+    checkout_stats = db.session.execute(
+        text("""
+            SELECT
+                COUNT(CASE
+                    WHEN status IN ('checked_out', 'returned')
+                    THEN 1 END) AS total_checkouts,
 
-    returned_items = sum(
-        checkout.quantity for checkout in checkout_records
-        if checkout.status == "returned"
-    )
+                COALESCE(SUM(CASE
+                    WHEN status = 'returned'
+                    THEN quantity ELSE 0 END), 0) AS returned_items,
 
-    outstanding_items = sum(
-        checkout.quantity for checkout in checkout_records
-        if checkout.status == "checked_out"
-    )
+                COALESCE(SUM(CASE
+                    WHEN status = 'checked_out'
+                    THEN quantity ELSE 0 END), 0) AS outstanding_items,
 
-    pending_requests = sum(
-        1 for checkout in checkout_records
-        if checkout.status == "requested"
-    )
+                COUNT(CASE
+                    WHEN status = 'requested'
+                    THEN 1 END) AS pending_requests
+
+            FROM equipment_checkouts
+        """)
+    ).mappings().one()
+
+    total_checkouts = checkout_stats["total_checkouts"]
+    returned_items = checkout_stats["returned_items"]
+    outstanding_items = checkout_stats["outstanding_items"]
+    pending_requests = checkout_stats["pending_requests"]
 
     issued_items = returned_items + outstanding_items
 
